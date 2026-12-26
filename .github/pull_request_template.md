@@ -10,5 +10,5 @@
 
 ## Seguridad
 
-- [ ] No incluye secretos, códigos de acceso, datos de clientes ni archivos del framework privado.
+- [ ] No incluye secretos, códigos de acceso ni datos de clientes.
 - [ ] Si agrega una ruta nueva, tiene regla en `server/permissions.js` (las rutas sin regla se deniegan).

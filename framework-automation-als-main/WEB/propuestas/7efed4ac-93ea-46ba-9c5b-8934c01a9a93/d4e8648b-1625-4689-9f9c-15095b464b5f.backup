@@ -1,0 +1,25 @@
+#NOMBRE DEL EXCEL Y HOJAS
+nombreExcel = "Data.xlsx"
+nombreHoja = "Registro"
+nombreLogin = "Login"
+nombreBusquedaCarrito = "BusquedaCarrito"
+
+
+#NOMBRE COLUMNAS
+columnEjecucion = "Ejecutar"
+columnURL = "url"
+columnNombre = "nombre"
+columnApellido = "apellido"
+columnCorreo = "correo"
+columnTelefono = "telefono"
+columnPassword = "contraseña"
+columnEscenario = "Escenario"
+columnBusqueda = "busqueda"
+columnOpcion = "opcion"
+
+# Flujo grabado: flujo_opencart_abstracta
+hoja_flujo_opencart_abstracta = "flujo_opencart_abstracta"
+col_flujo_opencart_abstracta_search = "search"
+col_flujo_opencart_abstracta_option_223 = "option_223"
+col_flujo_opencart_abstracta_input_option217 = "input_option217"
+col_flujo_opencart_abstracta_input_option209 = "input_option209"

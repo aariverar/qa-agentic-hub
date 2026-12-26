@@ -5,7 +5,7 @@
 3. Añade pruebas solo para el comportamiento nuevo, preferiblemente en los archivos `*.test.js` existentes.
 4. Si agregas una ruta a la API, define su regla en `server/permissions.js` (hay una prueba que lo exige).
 5. Si cambias el comportamiento de un agente, actualiza su skill en `skills/` y el README.
-6. No subas secretos, datos de clientes ni archivos del framework privado (`framework-automation-als-main`).
+6. No subas secretos, datos de clientes ni credenciales reales al framework (`framework-automation-als-main`); el repositorio es privado.
 
 ## Entorno de desarrollo
 

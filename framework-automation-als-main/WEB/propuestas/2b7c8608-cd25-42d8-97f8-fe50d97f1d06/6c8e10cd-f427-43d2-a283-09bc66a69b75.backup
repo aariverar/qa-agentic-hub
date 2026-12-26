@@ -1,0 +1,13 @@
+Feature: Recorrido grabado de calculadora PDF
+
+  @hoja_CalculadoraPDF
+  Scenario Outline: Recorrido calculadora PDF grabado
+    Given CalculadoraPDF abre la pagina con la fila "<datos>"
+    When CalculadoraPDF navega a la calculadora
+    And CalculadoraPDF completa y agrega el caso
+    Then CalculadoraPDF muestra el boton de descarga
+    When CalculadoraPDF solicita la descarga
+
+    Examples:
+      | datos |
+      | 1     |

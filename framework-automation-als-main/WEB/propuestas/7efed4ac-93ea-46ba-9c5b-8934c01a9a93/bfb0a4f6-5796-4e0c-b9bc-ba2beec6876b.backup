@@ -1,0 +1,107 @@
+import re
+import time
+from playwright.sync_api import expect
+from src.test.library.excel_reader import data
+from src.test.library.util_web import UTIL_WEB
+import src.test.library.word_generate as generateWord
+import src.test.pages.Objects.excelObjects as excelObjects
+
+URL_FINAL = "http://opencart.abstracta.us/index.php"
+TAB_FINAL = 1
+PASOS = [
+    {"accion": "fill", "tab": 1, "frame": "", "selector": "input[name=\"search\"]", "columna": excelObjects.col_flujo_opencart_abstracta_search, "tecla": "", "descripcion": "Paso 1: completa search"},
+    {"accion": "click", "tab": 1, "frame": "", "selector": "#search > span > button", "columna": None, "tecla": "", "descripcion": "Paso 2: hace clic en search button"},
+    {"accion": "click", "tab": 1, "frame": "", "selector": "#content > div:nth-of-type(3) > div > div > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(1)", "columna": None, "tecla": "", "descripcion": "Paso 3: hace clic en content button 1"},
+    {"accion": "check", "tab": 1, "frame": "", "selector": "input[name=\"option[223][]\"]", "columna": excelObjects.col_flujo_opencart_abstracta_option_223, "tecla": "", "descripcion": "Paso 4: marca o desmarca option 223"},
+    {"accion": "select", "tab": 1, "frame": "", "selector": "#input-option217", "columna": excelObjects.col_flujo_opencart_abstracta_input_option217, "tecla": "", "descripcion": "Paso 5: selecciona una opcion en input option217"},
+    {"accion": "fill", "tab": 1, "frame": "", "selector": "#input-option209", "columna": excelObjects.col_flujo_opencart_abstracta_input_option209, "tecla": "", "descripcion": "Paso 6: completa input option209"},
+    {"accion": "click", "tab": 1, "frame": "", "selector": "#button-cart", "columna": None, "tecla": "", "descripcion": "Paso 7: hace clic en button cart"},
+]
+
+
+class page_flujo_opencart_abstracta:
+    def __init__(self, context):
+        self.context = context
+
+    def lecturaexcel(self, datos):
+        indice = int(datos)
+        if indice < 1:
+            raise ValueError('El índice de datos debe comenzar en 1')
+        self.fila = data(excelObjects.nombreExcel, excelObjects.hoja_flujo_opencart_abstracta)[indice - 1]
+        return self.fila[excelObjects.columnEjecucion]
+
+    def inicializarWord(self):
+        generateWord.generate_word_from_table(None, None, None, None)
+
+    def evidencia(self, texto):
+        generateWord.send_text(texto)
+        self.context.nameImg.append(generateWord.add_image_to_word(self.context.page))
+
+    def abrir_URL(self):
+        self.context.page.goto(self.fila[excelObjects.columnURL])
+        self.evidencia('Se ingresa a la URL')
+
+    def _pagina(self, tab):
+        if tab < 1:
+            raise ValueError('El número de pestaña debe comenzar en 1')
+        limite = time.monotonic() + 10
+        while len(self.context.pw_context.pages) < tab and time.monotonic() < limite:
+            self.context.page.wait_for_timeout(250)
+        paginas = self.context.pw_context.pages
+        if len(paginas) < tab:
+            raise AssertionError(f'No se encontró la pestaña {tab}')
+        pagina = paginas[tab - 1]
+        pagina.bring_to_front()
+        pagina.wait_for_load_state('domcontentloaded')
+        self.context.page = pagina
+        return pagina
+
+    def _destino(self, pagina, frame):
+        if not frame:
+            return pagina
+        limite = time.monotonic() + 10
+        while time.monotonic() < limite:
+            for marco in pagina.frames:
+                if marco.url.split('?')[0].split('#')[0] == frame:
+                    return marco
+            pagina.wait_for_timeout(250)
+        raise AssertionError('No se encontró el marco grabado: ' + frame)
+
+    def ejecutar_paso(self, numero):
+        if numero < 1 or numero > len(PASOS):
+            raise ValueError(f'Número de paso inválido: {numero}')
+        paso = PASOS[numero - 1]
+        accion = paso['accion']
+        if accion not in ('click', 'fill', 'select', 'check', 'press'):
+            raise ValueError(f'Acción desconocida en el paso {numero}: {accion}')
+        if accion == 'check':
+            valor = self.fila[paso['columna']].strip().lower()
+            if valor not in ('true', 'false'):
+                raise ValueError(f"La columna {paso['columna']} debe contener true o false")
+        pagina = self._pagina(paso['tab'])
+        localizador = self._destino(pagina, paso['frame']).locator(paso['selector'])
+        if accion == 'check':
+            localizador.first.wait_for(state='visible')
+            cantidad = localizador.count()
+            if cantidad != 1:
+                raise ValueError(f'El selector del paso {numero} coincide con {cantidad} elementos; se necesita identificar la opción')
+        elemento = UTIL_WEB.resaltar(localizador)
+        if accion == 'click':
+            elemento.click()
+        elif accion == 'fill':
+            elemento.fill(self.fila[paso['columna']])
+        elif accion == 'select':
+            elemento.select_option(value=self.fila[paso['columna']])
+        elif accion == 'check':
+            if valor == 'true':
+                elemento.check()
+            else:
+                elemento.uncheck()
+        elif accion == 'press':
+            elemento.press(paso['tecla'])
+        self.evidencia(paso['descripcion'])
+
+    def verificar_pagina_final(self):
+        pagina = self._pagina(TAB_FINAL)
+        expect(pagina).to_have_url(re.compile('^' + re.escape(URL_FINAL) + r'(?=[?#]|$)'))
+        self.evidencia('Se verifica la pagina final del flujo')

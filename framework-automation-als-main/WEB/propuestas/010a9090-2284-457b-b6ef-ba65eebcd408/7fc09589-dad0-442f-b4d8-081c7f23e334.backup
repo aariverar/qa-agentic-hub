@@ -1,0 +1,15 @@
+Feature: Flujo grabado flujo_academy_getxray
+
+  @hoja_flujo_academy_getxray
+  Scenario Outline: Flujo grabado flujo_academy_getxray
+    Given Usuario inicia el flujo flujo_academy_getxray con los datos "<datos>"
+    When Usuario ejecuta el paso 1 del flujo flujo_academy_getxray: completa username
+    And Usuario ejecuta el paso 2 del flujo flujo_academy_getxray: completa password
+    And Usuario ejecuta el paso 3 del flujo flujo_academy_getxray: hace clic en button
+    And Usuario ejecuta el paso 4 del flujo flujo_academy_getxray: hace clic en profile menu
+    And Usuario ejecuta el paso 5 del flujo flujo_academy_getxray: hace clic en profile menu a
+    Then Se verifica la pagina final del flujo flujo_academy_getxray
+
+    Examples:
+      | datos |
+      | 1     |

@@ -163,7 +163,7 @@ sus responsabilidades, pero todavía no tienen interacción conectada.
 ## Automation Engineer y Test Executor: WEB
 
 La aplicación utiliza el framework indicado en `QA_HUB_FRAMEWORK_DIR` (por defecto la carpeta
-`framework-automation-als-main` junto al servidor del proyecto; no se versiona en este repositorio).
+`framework-automation-als-main` junto al servidor del proyecto; va incluido en este repositorio, sin `.venv`).
 `npm run setup` crea `WEB\.venv`, instala sus requirements y Chromium de Playwright, y `npm run doctor` indica
 qué falta. El framework puede necesitar Word, `pywin32`, FFmpeg y acceso al ambiente configurado.
 

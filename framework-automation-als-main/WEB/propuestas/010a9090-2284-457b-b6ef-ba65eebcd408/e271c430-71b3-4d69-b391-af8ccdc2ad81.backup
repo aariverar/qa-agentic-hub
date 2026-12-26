@@ -1,0 +1,87 @@
+import re
+import time
+from playwright.sync_api import expect
+from src.test.library.excel_reader import data
+from src.test.library.util_web import UTIL_WEB
+import src.test.library.word_generate as generateWord
+import src.test.pages.Objects.excelObjects as excelObjects
+
+URL_FINAL = "https://academy.getxray.app/plus/login"
+TAB_FINAL = 1
+PASOS = [
+    {"accion": "fill", "tab": 1, "frame": "", "selector": "#username", "columna": excelObjects.col_flujo_academy_getxray_username, "tecla": "", "descripcion": "Paso 1: completa username"},
+    {"accion": "fill", "tab": 1, "frame": "", "selector": "#password", "columna": excelObjects.col_flujo_academy_getxray_password, "tecla": "", "descripcion": "Paso 2: completa password"},
+    {"accion": "click", "tab": 1, "frame": "", "selector": "div > div > div > div > div > div > form > button", "columna": None, "tecla": "", "descripcion": "Paso 3: hace clic en button"},
+    {"accion": "click", "tab": 1, "frame": "", "selector": "#profile-menu", "columna": None, "tecla": "", "descripcion": "Paso 4: hace clic en profile menu"},
+    {"accion": "click", "tab": 1, "frame": "", "selector": "#profile-menu > div:nth-of-type(2) > div > div:nth-of-type(3) > a", "columna": None, "tecla": "", "descripcion": "Paso 5: hace clic en profile menu a"},
+]
+
+
+class page_flujo_academy_getxray:
+    def __init__(self, context):
+        self.context = context
+
+    def lecturaexcel(self, datos):
+        indice = int(datos)
+        if indice < 1:
+            raise ValueError('El índice de datos debe comenzar en 1')
+        self.fila = data(excelObjects.nombreExcel, excelObjects.hoja_flujo_academy_getxray)[indice - 1]
+        return self.fila[excelObjects.columnEjecucion]
+
+    def inicializarWord(self):
+        generateWord.generate_word_from_table(None, None, None, None)
+
+    def evidencia(self, texto):
+        generateWord.send_text(texto)
+        self.context.nameImg.append(generateWord.add_image_to_word(self.context.page))
+
+    def abrir_URL(self):
+        self.context.page.goto(self.fila[excelObjects.columnURL])
+        self.evidencia('Se ingresa a la URL')
+
+    def _pagina(self, tab):
+        limite = time.time() + 10
+        while len(self.context.pw_context.pages) < tab and time.time() < limite:
+            self.context.page.wait_for_timeout(250)
+        paginas = self.context.pw_context.pages
+        pagina = paginas[min(tab, len(paginas)) - 1]
+        pagina.bring_to_front()
+        pagina.wait_for_load_state('domcontentloaded')
+        self.context.page = pagina
+        return pagina
+
+    def _destino(self, pagina, frame):
+        if not frame:
+            return pagina
+        limite = time.time() + 10
+        while time.time() < limite:
+            for marco in pagina.frames:
+                if marco.url.split('?')[0].split('#')[0] == frame:
+                    return marco
+            pagina.wait_for_timeout(250)
+        raise AssertionError('No se encontró el marco grabado: ' + frame)
+
+    def ejecutar_paso(self, numero):
+        paso = PASOS[numero - 1]
+        pagina = self._pagina(paso['tab'])
+        elemento = UTIL_WEB.resaltar(self._destino(pagina, paso['frame']).locator(paso['selector']))
+        accion = paso['accion']
+        if accion == 'click':
+            elemento.click()
+        elif accion == 'fill':
+            elemento.fill(self.fila[paso['columna']])
+        elif accion == 'select':
+            elemento.select_option(value=self.fila[paso['columna']])
+        elif accion == 'check':
+            if self.fila[paso['columna']].lower() == 'true':
+                elemento.check()
+            else:
+                elemento.uncheck()
+        elif accion == 'press':
+            elemento.press(paso['tecla'])
+        self.evidencia(paso['descripcion'])
+
+    def verificar_pagina_final(self):
+        pagina = self._pagina(TAB_FINAL)
+        expect(pagina).to_have_url(re.compile('^' + re.escape(URL_FINAL)))
+        self.evidencia('Se verifica la pagina final del flujo')

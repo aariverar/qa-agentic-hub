@@ -1,0 +1,17 @@
+Feature: Flujo grabado flujo_opencart_abstracta
+
+  @hoja_flujo_opencart_abstracta
+  Scenario Outline: Flujo grabado flujo_opencart_abstracta
+    Given Usuario inicia el flujo flujo_opencart_abstracta con los datos "<datos>"
+    When Usuario ejecuta el paso 1 del flujo flujo_opencart_abstracta: completa search
+    And Usuario ejecuta el paso 2 del flujo flujo_opencart_abstracta: hace clic en search button
+    And Usuario ejecuta el paso 3 del flujo flujo_opencart_abstracta: hace clic en content button 1
+    And Usuario ejecuta el paso 4 del flujo flujo_opencart_abstracta: marca o desmarca option 223
+    And Usuario ejecuta el paso 5 del flujo flujo_opencart_abstracta: selecciona una opcion en input option217
+    And Usuario ejecuta el paso 6 del flujo flujo_opencart_abstracta: completa input option209
+    And Usuario ejecuta el paso 7 del flujo flujo_opencart_abstracta: hace clic en button cart
+    Then Se verifica la pagina final del flujo flujo_opencart_abstracta
+
+    Examples:
+      | datos |
+      | 1     |

@@ -1,0 +1,5 @@
+BOTON_MONEDA = '#form-currency > div > button'
+QUINTO_ENLACE_SUPERIOR = '#top-links > ul > li:nth-of-type(5) > a'
+ENLACE_CONTENIDO = '#content > div > div > a'
+CUARTO_ENLACE_SUPERIOR = '#top-links > ul > li:nth-of-type(4) > a'
+ENLACE_WISHLIST = '#wishlist-total'

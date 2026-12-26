@@ -1,0 +1,30 @@
+from behave import given, when, then
+from src.test.pages.page_flujo_opencart_abstracta import page_flujo_opencart_abstracta
+
+
+@given('Usuario inicia el flujo flujo_opencart_abstracta con los datos "{datos}"')
+def iniciar_flujo(context, datos):
+    context.state = None
+    context.page_flujo_opencart_abstracta = page_flujo_opencart_abstracta(context)
+    ejecutar = context.page_flujo_opencart_abstracta.lecturaexcel(datos)
+    if ejecutar == 'NO':
+        context.state = 'NO-EXECUTED'
+        return
+    if ejecutar != 'SI':
+        raise ValueError('Ejecutar debe ser SI o NO')
+    context.page_flujo_opencart_abstracta.inicializarWord()
+    context.page_flujo_opencart_abstracta.abrir_URL()
+
+
+@when('Usuario ejecuta el paso {paso:d} del flujo flujo_opencart_abstracta: {descripcion}')
+def ejecutar_paso(context, paso, descripcion):
+    if context.state == 'NO-EXECUTED':
+        return
+    context.page_flujo_opencart_abstracta.ejecutar_paso(paso)
+
+
+@then('Se verifica la pagina final del flujo flujo_opencart_abstracta')
+def verificar_pagina_final(context):
+    if context.state == 'NO-EXECUTED':
+        return
+    context.page_flujo_opencart_abstracta.verificar_pagina_final()

@@ -1,0 +1,57 @@
+from playwright.sync_api import expect
+from src.test.library.excel_reader import data
+from src.test.library.util_web import UTIL_WEB
+import src.test.library.word_generate as generateWord
+import src.test.pages.Objects.excelObjects as excelObjects
+
+
+class CalculadoraPDFGrabada:
+    def __init__(self, context):
+        self.context = context
+        self.fila = None
+
+    def lecturaexcel(self, datos):
+        indice = int(datos)
+        if indice < 1:
+            raise ValueError('El indice de datos debe ser mayor que cero')
+        self.fila = data(excelObjects.nombreExcel, excelObjects.nombreCalculadoraPDF)[indice - 1]
+        return self.fila[excelObjects.columnEjecucion]
+
+    def inicializar_word(self):
+        generateWord.generate_word_from_table(None, None, None, None)
+
+    def evidencia(self, texto):
+        generateWord.send_text(texto)
+        imagen = generateWord.add_image_to_word(self.context.page)
+        self.context.nameImg.append(imagen)
+
+    def abrir_url(self):
+        self.context.page.goto(self.fila[excelObjects.columnURL])
+        self.evidencia('Se abre la pagina')
+
+    def navegar_calculadora(self):
+        enlace = self.context.page.locator('#floatingMenu > ul > li:nth-of-type(1) > a')
+        UTIL_WEB.resaltar(enlace).click()
+        self.context.page.locator('#test-case-name').wait_for(state='visible')
+        self.evidencia('Se abre la calculadora')
+
+    def completar_y_agregar_caso(self):
+        nombre = self.context.page.locator('#test-case-name')
+        UTIL_WEB.resaltar(nombre).fill(self.fila[excelObjects.columnNombreCasoCalculadoraPDF])
+        complejidad = self.context.page.locator('#test-case-complexity')
+        UTIL_WEB.resaltar(complejidad).select_option(value=self.fila[excelObjects.columnComplejidadCalculadoraPDF])
+        boton = self.context.page.locator('#test-case-form > button')
+        UTIL_WEB.resaltar(boton).click()
+        self.evidencia('Se agrega el caso')
+
+    def verificar_boton_descarga(self):
+        boton = self.context.page.locator('#download-pdf')
+        expect(boton).to_be_visible()
+        UTIL_WEB.resaltar(boton)
+        self.evidencia('Se observa el boton de descarga')
+
+    def solicitar_descarga(self):
+        boton = self.context.page.locator('#download-pdf')
+        UTIL_WEB.resaltar(boton)
+        self.evidencia('Se solicita la descarga')
+        boton.click()

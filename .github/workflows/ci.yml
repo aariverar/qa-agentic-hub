@@ -20,6 +20,6 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Sin el framework privado, las pruebas que lo necesitan (Python, Playwright, Behave) se omiten solas.
+      # Con el framework incluido, las pruebas que lo necesitan se omiten si no hay WEB\.venv (el CI no lo crea).
       - run: npm test
       - run: npm run build

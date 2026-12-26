@@ -23,9 +23,9 @@ npm run dev        # servidor en :4310 e interfaz en http://127.0.0.1:5173
 
 ## El framework de automatización
 
-El framework Behave/Playwright (`framework-automation-als-main`) **no está en este repositorio** (es privado de la
-empresa). Cópialo junto al hub, o define `QA_HUB_FRAMEWORK_DIR` en `.env` con su ruta. Sin él, QA Analyst, Test Designer,
-Defect Analyst y QA Intelligence funcionan igual; Automation Engineer y Test Executor no.
+El framework Behave/Playwright (`framework-automation-als-main`) **va incluido en este repositorio** (sin `.venv`,
+reportes ni evidencias). Por eso el repositorio debe mantenerse **privado**: contiene nombres de servidores y bases de
+datos de la empresa. `npm run setup` prepara su `WEB\.venv`. Si prefieres otra copia, define `QA_HUB_FRAMEWORK_DIR` en `.env`.
 
 ## Configuración (`.env`)
 

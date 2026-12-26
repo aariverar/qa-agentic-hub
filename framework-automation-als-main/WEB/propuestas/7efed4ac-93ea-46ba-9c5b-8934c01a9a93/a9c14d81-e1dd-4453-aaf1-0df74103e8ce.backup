@@ -1,0 +1,14 @@
+Feature: Busqueda y accion de carrito OpenCart
+
+  @hoja_BusquedaCarrito
+  Scenario Outline: Buscar producto y accionar carrito
+    Given Usuario ingresa a la web para buscar productos "<datos>"
+    When Usuario busca el producto con los datos "<datos>"
+    And Usuario abre el producto observado
+    And Usuario selecciona la opcion del producto
+    Then Se muestra el boton de carrito observado
+    When Usuario acciona el boton de carrito observado
+
+    Examples:
+      | datos |
+      | 1     |

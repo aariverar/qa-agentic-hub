@@ -1,0 +1,44 @@
+from behave import given, when, then
+from src.test.pages.pageCalculadoraPDFGrabada import CalculadoraPDFGrabada
+
+
+@given('CalculadoraPDF abre la pagina con la fila "{datos}"')
+def abrir_pagina(context, datos):
+    context.state = None
+    context.calculadora_pdf_grabada = CalculadoraPDFGrabada(context)
+    ejecutar = context.calculadora_pdf_grabada.lecturaexcel(datos)
+    if ejecutar == "NO":
+        context.state = "NO-EXECUTED"
+        return
+    if ejecutar != "SI":
+        raise ValueError('Ejecutar debe ser SI o NO')
+    context.calculadora_pdf_grabada.inicializar_word()
+    context.calculadora_pdf_grabada.abrir_url()
+
+
+@when('CalculadoraPDF navega a la calculadora')
+def navegar_calculadora(context):
+    if context.state == "NO-EXECUTED":
+        return
+    context.calculadora_pdf_grabada.navegar_calculadora()
+
+
+@when('CalculadoraPDF completa y agrega el caso')
+def completar_caso(context):
+    if context.state == "NO-EXECUTED":
+        return
+    context.calculadora_pdf_grabada.completar_y_agregar_caso()
+
+
+@then('CalculadoraPDF muestra el boton de descarga')
+def verificar_boton(context):
+    if context.state == "NO-EXECUTED":
+        return
+    context.calculadora_pdf_grabada.verificar_boton_descarga()
+
+
+@when('CalculadoraPDF solicita la descarga')
+def solicitar_descarga(context):
+    if context.state == "NO-EXECUTED":
+        return
+    context.calculadora_pdf_grabada.solicitar_descarga()

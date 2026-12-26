@@ -1,0 +1,23 @@
+from behave import given, when
+from src.test.pages.pageCarrito import pageCarrito
+
+
+@given('Usuario ingresa a la web para buscar productos "{datos}"')
+def ingresar_web(context, datos):
+    context.state = None
+    context.pageCarrito = pageCarrito(context)
+    ejecutar = context.pageCarrito.lecturaexcel(datos)
+    if ejecutar == 'NO':
+        context.state = 'NO-EXECUTED'
+        return
+    if ejecutar != 'SI':
+        raise ValueError('Ejecutar debe ser SI o NO')
+    context.pageCarrito.inicializarWord()
+    context.pageCarrito.abrir_URL()
+
+
+@when('Usuario busca el producto con los datos "{datos}"')
+def buscar_producto(context, datos):
+    if context.state == 'NO-EXECUTED':
+        return
+    context.pageCarrito.buscar_producto()

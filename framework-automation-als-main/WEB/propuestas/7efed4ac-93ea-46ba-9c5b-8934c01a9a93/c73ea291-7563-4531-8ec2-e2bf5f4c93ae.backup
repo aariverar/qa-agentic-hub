@@ -1,0 +1,56 @@
+from playwright.sync_api import expect
+from src.test.library.excel_reader import data
+from src.test.library.util_web import UTIL_WEB
+import src.test.library.word_generate as generateWord
+import src.test.pages.Objects.excelObjects as excelObjects
+
+
+class pageCarrito:
+    def __init__(self, context):
+        self.context = context
+
+    def lecturaexcel(self, datos):
+        indice = int(datos)
+        if indice < 1:
+            raise ValueError('El índice de datos debe comenzar en 1')
+        self.fila = data(excelObjects.nombreExcel, excelObjects.nombreBusquedaCarrito)[indice - 1]
+        return self.fila[excelObjects.columnEjecucion]
+
+    def inicializarWord(self):
+        generateWord.generate_word_from_table(None, None, None, None)
+
+    def evidencia(self, texto):
+        generateWord.send_text(texto)
+        self.context.nameImg.append(generateWord.add_image_to_word(self.context.page))
+
+    def abrir_URL(self):
+        self.context.page.goto(self.fila[excelObjects.columnURL])
+        self.evidencia('Se ingresa a la URL')
+
+    def buscar_producto(self):
+        UTIL_WEB.resaltar(self.context.page.locator('input[name="search"]')).fill(
+            self.fila[excelObjects.columnBusqueda]
+        )
+        self.evidencia('Se ingresa la búsqueda')
+        UTIL_WEB.resaltar(self.context.page.locator('#search > span > button')).click()
+        self.evidencia('Se realiza la búsqueda')
+
+    def abrir_producto_observado(self):
+        selector = '#content > div:nth-of-type(3) > div > div > div:nth-of-type(2) > div:nth-of-type(2) > button:nth-of-type(1)'
+        UTIL_WEB.resaltar(self.context.page.locator(selector)).click()
+        self.context.page.locator('#input-option226').wait_for(state='visible')
+        self.evidencia('Se abre el producto observado')
+
+    def seleccionar_opcion(self):
+        UTIL_WEB.resaltar(self.context.page.locator('#input-option226')).select_option(
+            value=self.fila[excelObjects.columnOpcion]
+        )
+        self.evidencia('Se selecciona la opcion')
+
+    def verificar_boton_carrito(self):
+        expect(self.context.page.locator('#button-cart')).to_be_visible()
+        self.evidencia('Se observa el boton de carrito')
+
+    def accionar_carrito(self):
+        UTIL_WEB.resaltar(self.context.page.locator('#button-cart')).click()
+        self.evidencia('Se acciona el boton de carrito')

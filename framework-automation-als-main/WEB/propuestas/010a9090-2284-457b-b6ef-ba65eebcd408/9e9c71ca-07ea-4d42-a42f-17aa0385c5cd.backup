@@ -1,0 +1,30 @@
+from behave import given, when, then
+from src.test.pages.page_flujo_academy_getxray import page_flujo_academy_getxray
+
+
+@given('Usuario inicia el flujo flujo_academy_getxray con los datos "{datos}"')
+def iniciar_flujo(context, datos):
+    context.state = None
+    context.page_flujo_academy_getxray = page_flujo_academy_getxray(context)
+    ejecutar = context.page_flujo_academy_getxray.lecturaexcel(datos)
+    if ejecutar == 'NO':
+        context.state = 'NO-EXECUTED'
+        return
+    if ejecutar != 'SI':
+        raise ValueError('Ejecutar debe ser SI o NO')
+    context.page_flujo_academy_getxray.inicializarWord()
+    context.page_flujo_academy_getxray.abrir_URL()
+
+
+@when('Usuario ejecuta el paso {paso:d} del flujo flujo_academy_getxray: {descripcion}')
+def ejecutar_paso(context, paso, descripcion):
+    if context.state == 'NO-EXECUTED':
+        return
+    context.page_flujo_academy_getxray.ejecutar_paso(paso)
+
+
+@then('Se verifica la pagina final del flujo flujo_academy_getxray')
+def verificar_pagina_final(context):
+    if context.state == 'NO-EXECUTED':
+        return
+    context.page_flujo_academy_getxray.verificar_pagina_final()
