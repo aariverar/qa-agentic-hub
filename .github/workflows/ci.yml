@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # El hub y el framework asumen Windows (rutas de WEB\.venv\Scripts, Word y pywin32).
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Sin el framework privado, las pruebas que lo necesitan (Python, Playwright, Behave) se omiten solas.
+      - run: npm test
+      - run: npm run build

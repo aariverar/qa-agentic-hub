@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "TSOFT QA Agentic Hub",
+    "subtitle": "Vista gerencial del proyecto · implementación local con IA asistida y aprobación humana",
+    "output": "arquitectura-proyecto.html",
+    "locale": "es",
+    "visual_preset": "signal-flow",
+    "quality_profile": "standard",
+    "animation": "none",
+    "feedback_links": false,
+    "viewBox": [1390, 1080]
+  },
+  "components": [
+    { "id": "personas", "type": "external", "label": "Equipo QA / responsable", "sublabel": "Decide, revisa y autoriza", "pos": [30, 95], "size": [260, 85], "tag": "CONTROL HUMANO", "explanation": "El equipo define el resultado esperado, revisa las fuentes, aprueba entregas y cada cambio al framework. Autoriza explícitamente grabaciones y ejecuciones. No se verifica identidad corporativa del revisor." },
+    { "id": "oficina", "type": "frontend", "label": "Oficina 3D y espacios QA", "sublabel": "React · Three.js / R3F · Vite", "pos": [390, 95], "size": [260, 85], "tag": "INTERFAZ IMPLEMENTADA", "explanation": "App.jsx organiza Neural Hub, perfiles, proyectos e indicadores. OrgChart3D representa agentes y reuniones visuales: las animaciones no son una medida de trabajo autónomo." },
+    { "id": "api", "type": "backend", "label": "Servidor local de agentes", "sublabel": "Node.js · Express · localhost", "pos": [750, 95], "size": [260, 85], "tag": "COORDINACIÓN TÉCNICA", "explanation": "server/app.js controla acceso local, consentimiento, proyectos, generación, propuestas y ejecución WEB. Los cambios se aplican por rutas acotadas con validación y copias. No es una plataforma multiusuario aislada por proyecto." },
+    { "id": "copilot", "type": "cloud", "label": "GitHub Copilot", "sublabel": "SDK + CLI · contexto autorizado", "pos": [1110, 95], "size": [260, 85], "tag": "SERVICIO EXTERNO", "explanation": "server/copilot.js crea sesiones para generar respuestas estructuradas. Las herramientas de la sesión están deshabilitadas: Copilot propone, el servidor valida y la persona aprueba. Requiere autenticación y conexión; no se deben enviar secretos." },
+
+    { "id": "documentos", "type": "database", "label": "Biblioteca documental", "sublabel": "PDF, DOCX, TXT, MD, XLSX", "pos": [30, 270], "size": [260, 85], "tag": "PERSISTENCIA LOCAL", "explanation": "DocumentStore guarda originales y texto recuperable en el equipo. La biblioteca es compartida entre proyectos, con eliminación manual. No es una base vectorial ni OCR para PDF escaneado." },
+    { "id": "manager", "type": "frontend", "label": "AI Quality Manager", "sublabel": "Muestra u oculta agentes", "pos": [390, 270], "size": [260, 85], "tag": "CONTROLA VISIBILIDAD", "explanation": "Decide qué agentes aparecen en el menú y en la oficina 3D, y permite consultar perfiles e historial de prompts. Ocultar un agente no detiene sus tareas, no elimina documentos y se restablece al recargar. No inicia, asigna ni coordina trabajo: no es un orquestador autónomo." },
+    { "id": "grabador", "type": "frontend", "label": "Grabación de navegación", "sublabel": "Chromium independiente", "pos": [750, 270], "size": [260, 85], "tag": "CONTEXTO PARA LA IA", "explanation": "webRecorder registra acciones, selectores y datos compatibles. Prioriza ID y luego name antes de rutas CSS. La persona revisa lo capturado y describe el resultado esperado; no graba aserciones. No usa las cookies habituales y puede modificar el ambiente visitado." },
+    { "id": "actividad", "type": "database", "label": "Proyectos e indicadores", "sublabel": "Versiones y decisiones", "pos": [1110, 270], "size": [260, 85], "tag": "PERSISTENCIA LOCAL", "explanation": "ActivityStore conserva proyectos, ejecuciones, decisiones y entregas estructuradas de análisis/diseño. Indicadores muestra volúmenes y tiempos de actividad, no ROI ni productividad humana. No existe auditoría persistente de cada aprobación individual de cambios." },
+
+    { "id": "analyst", "type": "backend", "label": "QA Analyst", "sublabel": "Requerimientos y riesgos", "pos": [30, 500], "size": [260, 85], "tag": "AGENTE INTEGRADO", "explanation": "Recupera fragmentos por búsqueda léxica de documentos seleccionados y genera requerimientos, riesgos, vacíos y criterios propuestos en Excel. La entrega aprobada de un proyecto puede transferirse a Test Designer." },
+    { "id": "designer", "type": "backend", "label": "Test Designer", "sublabel": "Casos y trazabilidad", "pos": [390, 500], "size": [260, 85], "tag": "AGENTE INTEGRADO", "explanation": "Usa documentos, una versión aprobada de QA Analyst o ambos. Produce diseño y Excel revisables. La trazabilidad diseñada no demuestra cobertura ejecutada." },
+    { "id": "automation", "type": "backend", "label": "Automation Engineer", "sublabel": "Genera y repara propuestas WEB", "pos": [750, 500], "size": [260, 85], "tag": "AGENTE INTEGRADO", "explanation": "Parte de un diseño aprobado o grabación revisada con resultado esperado. Planifica Excel, Gherkin, steps, pages y excelObjects. Detecta referencias estáticas, propone reparaciones y solicita regrabar lo faltante. No garantiza completitud ni selectores funcionales." },
+    { "id": "intelligence", "type": "backend", "label": "QA Intelligence", "sublabel": "Chat con Copilot", "pos": [30, 700], "size": [260, 85], "tag": "AGENTE · CHAT", "explanation": "Responde con contexto conversacional autorizado. No consulta la biblioteca ni ejecuta herramientas o cambios. Los indicadores del producto los calcula la aplicación, no este chat de manera autónoma." },
+    { "id": "defect", "type": "external", "label": "Defect Analyst", "sublabel": "Errores y causa raíz", "pos": [390, 700], "size": [260, 85], "tag": "AGENTE · SIN CONECTAR", "explanation": "Existe como perfil y avatar con responsabilidades descritas. Aún no tiene una interacción operativa conectada para investigar defectos de manera automática." },
+    { "id": "executor", "type": "backend", "label": "Test Executor", "sublabel": "Casos WEB y evidencias", "pos": [750, 700], "size": [260, 85], "tag": "AGENTE INTEGRADO", "explanation": "Selecciona casos existentes compatibles, comprueba definiciones según el flujo soportado y ejecuta con autorización. Puede habilitar filas seleccionadas con Ejecutar=NO solo en memoria. Código 0 no garantiza ejecución de todos los casos ni cobertura." },
+
+    { "id": "propuestas", "type": "security", "label": "Aprobación por cambio", "sublabel": "Validaciones y backups", "pos": [1110, 500], "size": [260, 85], "tag": "PUNTO DE CONTROL", "explanation": "Los cambios a Excel y archivos se revisan y aprueban individualmente. Se guardan copias cuando corresponde y se detectan conflictos soportados. Las propuestas caducan tras una hora o al reiniciar; aplicar parte de un flujo puede dejar dependencias incompletas." },
+    { "id": "framework", "type": "backend", "label": "Framework local", "sublabel": "Behave · Python · evidencias", "pos": [1110, 700], "size": [260, 85], "tag": "CÓDIGO EXISTENTE", "explanation": "framework-automation-als-main contiene WEB, API y MOBILE y utilidades compartidas. El Hub integra inicialmente WEB; la existencia de las otras áreas no implica que sus agentes las ejecuten desde esta interfaz." },
+
+    { "id": "evidencias", "type": "database", "label": "Resultados para decisión", "sublabel": "HTML · PDF · videos", "pos": [750, 930], "size": [260, 85], "tag": "REVISIÓN HUMANA", "explanation": "Test Executor ofrece evidencias de la ejecución asociada cuando están disponibles. PDF requiere Word/pywin32 y el entorno debe estar preparado. Consola y reportes pueden contener información sensible. Un reporte no garantiza ausencia de defectos." },
+    { "id": "web", "type": "backend", "label": "Cadena de automatización WEB", "sublabel": "Datos, pages y steps", "pos": [1110, 930], "size": [260, 85], "tag": "GHERKIN COMO ESCENARIO", "explanation": "Data.xlsx aporta hojas y filas; excelObjects centraliza constantes; pages concentra acciones y verificaciones; steps conecta con el Gherkin. Los features declaran hoja e índices compatibles. La comparación estática avisa de pasos sin definición o sin escenario, pero no sustituye pruebas." }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Control de visibilidad", "wraps": ["manager"], "pad": 20 },
+    { "kind": "region", "label": "Agentes de calidad", "wraps": ["analyst", "designer", "automation", "intelligence", "defect", "executor"], "pad": 24 }
+  ],
+  "connections": [
+    { "id": "human-ui", "from": "personas", "to": "oficina", "label": "autorizar", "fromSide": "right", "toSide": "left", "variant": "emphasis" },
+    { "id": "ui-api", "from": "oficina", "to": "api", "label": "solicitud", "fromSide": "right", "toSide": "left" },
+    { "id": "api-ai", "from": "api", "to": "copilot", "label": "contexto", "fromSide": "right", "toSide": "left", "variant": "security" },
+    { "id": "manager-ui", "from": "manager", "to": "oficina", "label": "visible / oculto", "labelAt": [590, 205], "fromSide": "top", "toSide": "bottom", "variant": "dashed" },
+    { "id": "source-analysis", "from": "documentos", "to": "analyst", "label": "fuentes elegidas", "labelAt": [160, 427], "fromSide": "bottom", "toSide": "top" },
+    { "id": "analysis-design", "from": "analyst", "to": "designer", "label": "entrega", "fromSide": "right", "toSide": "left" },
+    { "id": "design-auto", "from": "designer", "to": "automation", "label": "casos", "fromSide": "right", "toSide": "left", "variant": "dashed" },
+    { "id": "record-auto", "from": "grabador", "to": "automation", "label": "acciones revisadas", "labelAt": [880, 427], "fromSide": "bottom", "toSide": "top", "variant": "emphasis" },
+    { "id": "auto-control", "from": "automation", "to": "propuestas", "label": "propone", "fromSide": "right", "toSide": "left", "variant": "emphasis" },
+    { "id": "approval-code", "from": "propuestas", "to": "framework", "label": "visto bueno", "labelAt": [1240, 642], "fromSide": "bottom", "toSide": "top", "variant": "security" },
+    { "id": "executor-code", "from": "executor", "to": "framework", "label": "con permiso", "fromSide": "right", "toSide": "left", "variant": "emphasis" },
+    { "id": "code-web", "from": "framework", "to": "web", "label": "suite WEB", "labelAt": [1240, 857], "fromSide": "bottom", "toSide": "top" },
+    { "id": "executor-report", "from": "executor", "to": "evidencias", "label": "evidencias", "labelAt": [880, 857], "fromSide": "bottom", "toSide": "top" },
+    { "id": "web-report", "from": "web", "to": "evidencias", "label": "resultados", "fromSide": "left", "toSide": "right" },
+    { "id": "api-activity", "from": "api", "to": "actividad", "label": "guarda", "fromSide": "bottom", "toSide": "top", "via": [[880, 225], [1240, 225]] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Agentes y control de visibilidad", "items": ["AI Quality Manager decide qué agentes se ven u ocultan; no inicia ni detiene su trabajo.", "Seis agentes de trabajo: QA Analyst, Test Designer, Automation Engineer, Test Executor, QA Intelligence y Defect Analyst.", "Defect Analyst aún no está conectado."] },
+    { "dot": "amber", "title": "Puertas de control", "items": ["Consentimiento antes de enviar contexto a Copilot.", "Aprobación de entregas y de cada cambio al framework.", "Selección de casos y autorización explícita antes de ejecutar.", "Las propuestas y grabaciones en memoria caducan o se pierden al reiniciar."] },
+    { "dot": "violet", "title": "Lectura del alcance", "items": ["Las conexiones son relaciones funcionales; no una orquestación automática de todos los agentes.", "El valor esperado (menos trabajo repetitivo) no es un ROI demostrado: requiere medir con una línea base.", "Fuentes: src/App.jsx, server/app.js, server/copilot.js, server/automation.js y README.md."] }
+  ]
+}

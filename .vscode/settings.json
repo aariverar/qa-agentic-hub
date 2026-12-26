@@ -1,0 +1,18 @@
+{
+  // Extensión «Cucumber» (cucumberopen.cucumber-official): busca features y steps desde la raíz del workspace.
+  // El framework vive en framework-automation-als-main/WEB y MOBILE, así que las rutas por defecto no encuentran los steps de
+  // Behave y subrayan en amarillo todos los pasos como «sin definir». Con «**/» también funciona si abres solo WEB o MOBILE.
+  "cucumber.features": [
+    "**/src/test/**/*.feature"
+  ],
+  "cucumber.glue": [
+    "**/src/test/features/steps/**/*.py"
+  ],
+  // Los steps de Behave usan parámetros con nombre, por ejemplo @given('... "{datos}"'). La extensión los lee como tipos de parámetro
+  // de Cucumber Expressions y, si no los conoce, marca el paso como sin definir. Cada nombre usado en los steps debe declararse aquí.
+  "cucumber.parameterTypes": [
+    { "name": "datos", "regexp": ".*" },
+    { "name": "cantidad", "regexp": ".*" },
+    { "name": "monto", "regexp": ".*" }
+  ]
+}

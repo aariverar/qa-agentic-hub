@@ -1,0 +1,87 @@
+// Estilo de oficina tecnológica moderna: paredes de vidrio, suelo pulido, luz fría y acentos de neón (violeta y cian), con modo noche
+// (predeterminado, pantallas y neón brillando) y modo día (más claro). Los colores de presencia no cambian.
+export const themes = {
+  day: {
+    background: '#cfd6f5',
+    ambient: 0.9,
+    hemisphere: ['#ffffff', '#8d93c9', 1.3],
+    sun: { color: '#fff4e6', intensity: 3.2, position: [-6, 12, 8] },
+    fill: { color: '#9db4ff', intensity: 0.7, position: [8, 6, -4] },
+    wall: '#e8eafb',
+    wallDark: '#cfd3f0',
+    baseboard: '#4b4fa8',
+    floor: '#8e94cf',
+    slab: '#4a4e8a',
+    sky: '#b9c8f5',
+    skyEmissive: 0.45,
+    skyline: false,
+    glass: '#9fb2ff',
+    glassOpacity: 0.2,
+    metal: '#394079',
+    rail: '#6f79e0',
+    neon: '#6a5cff',
+    neonIntensity: 0.6,
+    desk: '#f1f2ff',
+    deskUnder: '#9aa0dd',
+    chair: '#303670',
+    accentLight: '#8c9bff',
+    lamps: 0.2,
+    lampLights: false,
+    exposure: 1.0,
+    bloom: 0.4,
+    bloomThreshold: 0.94,
+  },
+  night: {
+    background: '#080a22',
+    ambient: 0.55,
+    hemisphere: ['#7d89ff', '#161940', 0.95],
+    sun: { color: '#a9b8ff', intensity: 1.5, position: [-6, 12, 8] },
+    fill: { color: '#b86bff', intensity: 0.9, position: [8, 6, -4] },
+    wall: '#2d3274',
+    wallDark: '#232766',
+    baseboard: '#7b6cff',
+    floor: '#1d2158',
+    slab: '#10123a',
+    sky: '#171c58',
+    skyEmissive: 0.55,
+    skyline: true,
+    glass: '#7f93ff',
+    glassOpacity: 0.16,
+    metal: '#1b1f4d',
+    rail: '#5d6bff',
+    neon: '#7c6bff',
+    neonIntensity: 1.5,
+    desk: '#dfe1ff',
+    deskUnder: '#5560b8',
+    chair: '#1c2150',
+    accentLight: '#7c8cff',
+    lamps: 2.4,
+    lampLights: true,
+    exposure: 1.1,
+    bloom: 1.05,
+    bloomThreshold: 0.78,
+  },
+};
+
+export const presenceColors = {
+  working: '#4aa3ff',
+  online: '#3ddc84',
+  offline: '#7b8794',
+};
+
+export const qualityPresets = {
+  high: { dpr: [1, 1.75], shadowMap: 2048, effects: true, ao: true },
+  low: { dpr: [1, 1], shadowMap: 1024, effects: false, ao: false },
+};
+
+// Alfombras de cada sala (tonos fríos y saturados que combinan con el neón).
+export const roomColors = {
+  manager: '#5a43d6',
+  west: '#2563c9',
+  east: '#0f8a96',
+  westLow: '#7a3fc4',
+  eastLow: '#b0388a',
+  games: '#2a6fd0',
+  conference: '#3b3fa8',
+  lounge: '#13806f',
+};

@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.office-data/
+coverage/
+
+# Configuración y secretos locales
+.env
+.env.*
+!.env.example
+
+# El framework de automatización es privado de la empresa: se enlaza con QA_HUB_FRAMEWORK_DIR y no se versiona aquí.
+/framework-automation-als-main/
+
+# Archivos temporales y del sistema
+*.log
+tmp-*
+.DS_Store
+Thumbs.db
