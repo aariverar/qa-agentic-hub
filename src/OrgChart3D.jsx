@@ -51,7 +51,7 @@ function StationCard({ agent, presence, progress, selected, hovered, meeting, vi
   const percent = Number.isFinite(progress?.percent) ? Math.round(progress.percent) : null;
   const task = progress?.label || taskHints[agent.id] || 'Trabajando…';
   return (
-    <Html position={[0, 3.15, 0]} center distanceFactor={22} zIndexRange={[20, 0]}>
+    <Html position={[0, 2.95, 0]} center distanceFactor={14} zIndexRange={[20, 0]}>
       <div
         className={`agent-card agent-card--${presence}${selected ? ' is-selected' : ''}${hovered ? ' is-hovered' : ''}${meeting ? ' agent-card--meeting' : ''}`}
         style={{ '--agent-color': agent.color, '--presence-color': presenceColors[presence] }}
@@ -87,7 +87,7 @@ function StationCard({ agent, presence, progress, selected, hovered, meeting, vi
   );
 }
 
-function AgentStation({ agent, index, selectedId, hoveredId, onSelect, onHover, stayAtDesk, presence, progress, visible, inMeeting, waveToken }) {
+function AgentStation({ agent, index, selectedId, hoveredId, onSelect, onHover, stayAtDesk, presence, progress, visible, inMeeting, waveToken, positions }) {
   const selected = selectedId === agent.id;
   const hovered = hoveredId === agent.id;
   const working = presence === 'working';
@@ -151,6 +151,7 @@ function AgentStation({ agent, index, selectedId, hoveredId, onSelect, onHover, 
     }
     walking.current.standing = motion.standing;
     walking.current.moving = motion.moving;
+    positions.current[agent.id] = [motion.x, motion.z];
     if (actor.current) {
       actor.current.position.set(motion.x - x, 0, motion.z - z);
       actor.current.rotation.y = motion.angle;
@@ -201,7 +202,7 @@ function AgentStation({ agent, index, selectedId, hoveredId, onSelect, onHover, 
   );
 }
 
-function Scene({ theme, quality, selectedId, onSelect, presence, progress, stayAtDeskMap, visibleAgents, meetingParticipants, metrics, team, cameraRequest }) {
+function Scene({ theme, quality, selectedId, onSelect, presence, progress, stayAtDeskMap, visibleAgents, meetingParticipants, metrics, team, cameraRequest, positions }) {
   const controls = useRef();
   const { gl } = useThree();
   const [hoveredId, setHoveredId] = useState(null);
@@ -259,6 +260,7 @@ function Scene({ theme, quality, selectedId, onSelect, presence, progress, stayA
           visible={agent.id === 'manager' || Boolean(visibleAgents[agent.id])}
           inMeeting={meetingParticipants.includes(agent.id)}
           waveToken={wave[agent.id] || 0}
+          positions={positions}
         />
       ))}
       <ContactShadows position={[0, 0.05, 3.25]} opacity={0.22} scale={32} blur={2.4} far={10} />
@@ -267,7 +269,7 @@ function Scene({ theme, quality, selectedId, onSelect, presence, progress, stayA
         <Lightformer form="rect" intensity={theme === themes.day ? 1 : 1.1} color="#8f7dff" position={[9, 5, -6]} scale={[9, 4, 1]} />
         <Lightformer form="ring" intensity={1.2} color="#7fd4ff" position={[0, 9, 0]} rotation={[Math.PI / 2, 0, 0]} scale={8} />
       </Environment>
-      <CameraRig controls={controls} request={cameraRequest} agentsById={agentsById} />
+      <CameraRig controls={controls} request={cameraRequest} agentsById={agentsById} positions={positions} />
       <OrbitControls
         ref={controls}
         makeDefault
@@ -307,6 +309,8 @@ export default function OrgChart3D({
   const [cameraRequest, setCameraRequest] = useState(null);
   const [viewMode, setViewMode] = useState('iso');
   const previousSelection = useRef(selectedId);
+  const livePositions = useRef({});
+  const workingKey = agents.filter((agent) => presence[agent.id] === 'working' && (agent.id === 'manager' || visibleAgents[agent.id])).map((agent) => agent.id).join(',');
   const effective = quality === 'auto' ? autoQuality : quality;
   const theme = themes[mode];
 
@@ -325,13 +329,20 @@ export default function OrgChart3D({
     if (previousSelection.current === selectedId) return;
     previousSelection.current = selectedId;
     if (selectedId && selectedId !== 'manager') {
-      setCameraRequest({ kind: 'focus', id: selectedId, nonce: Date.now() });
+      setCameraRequest({ kind: 'follow', ids: [selectedId], nonce: Date.now() });
       setViewMode('iso');
     } else if (selectedId === 'manager') {
       setCameraRequest({ kind: 'iso', nonce: Date.now() });
       setViewMode('iso');
     }
   }, [selectedId]);
+
+  // La cámara acompaña a los avatares que están ejecutando; si la persona mueve la cámara, deja de seguir.
+  useEffect(() => {
+    if (!workingKey) return;
+    setCameraRequest({ kind: 'follow', ids: workingKey.split(','), nonce: Date.now() });
+    setViewMode('iso');
+  }, [workingKey]);
 
   useEffect(() => {
     const reset = () => setCameraRequest({ kind: viewMode === 'top' ? 'top' : 'iso', nonce: Date.now() });
@@ -381,6 +392,7 @@ export default function OrgChart3D({
             metrics={metrics}
             team={team}
             cameraRequest={cameraRequest}
+            positions={livePositions}
           />
         </ThemeContext.Provider>
       </Canvas>

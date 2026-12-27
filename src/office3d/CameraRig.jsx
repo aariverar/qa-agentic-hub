@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { focusPose, overviewPose } from './cameraPoses.js';
+import { focusPose, followPose, overviewPose } from './cameraPoses.js';
 
 // Mueve la cámara con suavidad hacia una vista pedida y suelta el control si la persona orbita.
-export default function CameraRig({ controls, request, agentsById }) {
+// En modo seguimiento la cámara acompaña a los avatares (posiciones en vivo) hasta que la persona la mueve.
+export default function CameraRig({ controls, request, agentsById, positions }) {
   const { camera, size } = useThree();
   const animation = useRef(null);
+  const following = useRef(null);
   const aspect = size.width / size.height;
   const poseFor = useMemo(() => (current) => {
     if (current.kind === 'focus' && agentsById[current.id]) return focusPose(agentsById[current.id].position);
@@ -24,20 +26,41 @@ export default function CameraRig({ controls, request, agentsById }) {
 
   useEffect(() => {
     if (!request) return;
-    animation.current = poseFor(request);
+    if (request.kind === 'follow') {
+      animation.current = null;
+      following.current = request.ids;
+    } else {
+      following.current = null;
+      animation.current = poseFor(request);
+    }
   }, [request, poseFor]);
 
   useEffect(() => {
     const instance = controls.current;
-    const stop = () => { animation.current = null; };
+    const stop = () => { animation.current = null; following.current = null; };
     instance?.addEventListener('start', stop);
     return () => instance?.removeEventListener('start', stop);
   }, [controls]);
 
   useFrame((_, delta) => {
-    const pose = animation.current;
     const instance = controls.current;
-    if (!pose || !instance) return;
+    if (!instance) return;
+    if (following.current) {
+      const points = following.current.map((id) => positions.current[id] || agentsById[id]?.position && [agentsById[id].position[0], agentsById[id].position[2]]).filter(Boolean);
+      const target = followPose(points);
+      if (!target) return;
+      const rate = 1 - Math.exp(-Math.min(delta, 0.1) * 4);
+      camera.position.x += (target.position[0] - camera.position.x) * rate;
+      camera.position.y += (target.position[1] - camera.position.y) * rate;
+      camera.position.z += (target.position[2] - camera.position.z) * rate;
+      instance.target.x += (target.target[0] - instance.target.x) * rate;
+      instance.target.y += (target.target[1] - instance.target.y) * rate;
+      instance.target.z += (target.target[2] - instance.target.z) * rate;
+      instance.update();
+      return;
+    }
+    const pose = animation.current;
+    if (!pose) return;
     const amount = 1 - Math.exp(-Math.min(delta, 0.1) * 3.4);
     camera.position.x += (pose.position[0] - camera.position.x) * amount;
     camera.position.y += (pose.position[1] - camera.position.y) * amount;

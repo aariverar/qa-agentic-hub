@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { focusPose, overviewPose } from './cameraPoses.js';
+import { focusPose, followPose, overviewPose } from './cameraPoses.js';
 import { metricsOf } from './textures.js';
 import { presenceColors, themes } from './theme.js';
 
@@ -24,6 +24,15 @@ test('el enfoque de un agente apunta a su escritorio', () => {
   const pose = focusPose([-4, 0, 2]);
   assert.deepEqual(pose.target, [-4, 1.1, 1.7]);
   assert.ok(pose.position[1] > pose.target[1]);
+});
+
+test('el seguimiento encuadra el avatar y se aleja cuando hay varios separados', () => {
+  assert.equal(followPose([]), null);
+  const one = followPose([[2, 3]]);
+  assert.deepEqual(one.target, [2, 1.3, 3]);
+  const two = followPose([[-6, 0], [6, 0]]);
+  assert.deepEqual(two.target, [0, 1.3, 0]);
+  assert.ok(two.position[1] > one.position[1]);
 });
 
 test('el tema define los colores de presencia y los modos día y noche', () => {

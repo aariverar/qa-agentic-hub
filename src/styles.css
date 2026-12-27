@@ -238,7 +238,7 @@ h1, h2, p { margin: 0; }
 .agent-label--meeting { padding: 1px 3px; border-radius: 3px; background: #192330; }
 .agent-label:hover, .agent-label.is-selected { color: var(--agent-color); }
 .agent-label:focus-visible { outline: 1px solid var(--agent-color); outline-offset: 3px; }
-.agent-card { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 74px; max-width: 150px; padding: 4px 9px 5px; border: 1px solid color-mix(in srgb, var(--presence-color), transparent 55%); border-radius: 9px; color: #f6ecdc; background: rgba(34, 26, 21, .84); box-shadow: 0 4px 14px rgba(20, 12, 6, .38); backdrop-filter: blur(3px); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.agent-card { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; max-width: 110px; padding: 3px 7px 4px; border: 1px solid color-mix(in srgb, var(--presence-color), transparent 55%); border-radius: 8px; color: #f6ecdc; background: rgba(14, 17, 52, .82); box-shadow: 0 3px 10px rgba(5, 6, 30, .4); backdrop-filter: blur(3px); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .agent-card .agent-label { color: #f6ecdc; text-shadow: none; }
 .agent-card .agent-label:hover, .agent-card .agent-label.is-selected { color: #ffd9a0; }
 .agent-card.is-hovered, .agent-card.is-selected { transform: scale(1.12); border-color: var(--presence-color); box-shadow: 0 6px 18px rgba(20, 12, 6, .5), 0 0 12px color-mix(in srgb, var(--presence-color), transparent 55%); }
@@ -252,7 +252,7 @@ h1, h2, p { margin: 0; }
 .agent-card__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4aa3ff, #8ec5ff); transition: width .5s ease; }
 .agent-card__bar--indeterminate i { width: 40%; animation: agent-card-slide 1.2s ease-in-out infinite; }
 @keyframes agent-card-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
-.agent-card__task { max-width: 130px; overflow: hidden; color: #b9a88f; font-size: 6.5px; text-overflow: ellipsis; white-space: nowrap; }
+.agent-card__task { max-width: 100px; overflow: hidden; color: #b9a88f; font-size: 6.5px; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .agent-card, .agent-card__bar i { transition: none; } .agent-card__dot, .agent-card__bar--indeterminate i { animation: none; } }
 .office3d-toolbar { position: absolute; z-index: 3; top: 12px; right: 14px; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid rgba(140, 150, 255, .3); border-radius: 10px; background: rgba(14, 17, 52, .78); backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35), 0 0 14px rgba(124, 107, 255, .18); }
 .office3d-toolbar button { padding: 5px 9px; border: 0; border-radius: 7px; color: #d6dbff; background: transparent; font: 600 10px/1 inherit; cursor: pointer; }
