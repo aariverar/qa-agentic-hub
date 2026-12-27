@@ -28,8 +28,10 @@ async function prepareEnv() {
   }
   await copyFile(path.join(root, '.env.example'), target);
   const text = await readFile(target, 'utf8');
-  await writeFile(target, text.replace(/^QA_HUB_ACCESS_CODE=.*$/m, `QA_HUB_ACCESS_CODE=${randomBytes(24).toString('base64url')}`));
+  const code = randomBytes(24).toString('base64url');
+  await writeFile(target, text.replace(/^QA_HUB_ACCESS_CODE=.*$/m, `QA_HUB_ACCESS_CODE=${code}`));
   console.log('• .env creado con un código de acceso fijo para este equipo.');
+  console.log(`• Tu código de acceso (también está en .env): ${code}`);
 }
 
 async function prepareFramework(framework) {
