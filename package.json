@@ -43,7 +43,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "bootstrap": "5.0.2",
     "chart.js": "4.5.1",
-    "concurrently": "^9.2.1",
+    "concurrently": "^10.1.0",
     "esbuild": "^0.25.12",
     "jquery": "3.5.1",
     "postprocessing": "^6.39.6",
