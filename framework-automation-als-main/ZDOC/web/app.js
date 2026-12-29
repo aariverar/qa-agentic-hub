@@ -1,7 +1,7 @@
 (function () {
 "use strict";
 const D = window.ARCH_DATA, C = window.ARCH_CONTENT;
-const FWS = ["API", "WEB", "MOBILE"];
+const FWS = ["API", "WEB", "MOBILE", "TER_EMU"];
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -9,7 +9,7 @@ const fmt = n => Number(n).toLocaleString("es-PE");
 
 const LC = { feature: "#f5a623", hooks: "#a970ff", steps: "#4aa3ff", pages: "#34d399", objects: "#2dd4bf", library: "#f472b6", resources: "#94a3b8", config: "#cbd5e1", docs: "#e5e7eb", otros: "#64748b" };
 const LN = { feature: "Features", hooks: "Hooks", steps: "Steps", pages: "Pages", objects: "Objects", library: "Library", resources: "Recursos", config: "Config", docs: "Docs", otros: "Otros" };
-const FWC = { API: "#4aa3ff", WEB: "#34d399", MOBILE: "#f5a623" };
+const FWC = { API: "#4aa3ff", WEB: "#34d399", MOBILE: "#f5a623", TER_EMU: "#c084fc" };
 
 const byId = {}; D.archivos.forEach(a => byId[a.id] = a);
 const outE = {}, inE = {};
@@ -101,7 +101,7 @@ function initTabs() {
 /* ======================= RESUMEN ======================= */
 renderers.resumen = function (root) {
   const S = D.stats;
-  let h = `<div class="intro"><div><h2>Tres formas de comprobar una solución</h2><p>Las pruebas automatizadas ayudan a revisar servicios, sitios web y aplicaciones móviles de forma repetible. Cada ejecución puede generar un reporte y evidencias para el equipo de calidad.</p><p>Las cifras de esta página son una instantánea del proyecto: <b>no indican pruebas ejecutadas ni resultados aprobados</b>.</p></div></div>`;
+  let h = `<div class="intro"><div><h2>Cuatro formas de comprobar una solución</h2><p>Las pruebas automatizadas ayudan a revisar servicios, sitios web, aplicaciones móviles y aplicaciones de pantalla negra (terminal AS400) de forma repetible. Cada ejecución puede generar un reporte y evidencias para el equipo de calidad.</p><p>Las cifras de esta página son una instantánea del proyecto: <b>no indican pruebas ejecutadas ni resultados aprobados</b>.</p></div></div>`;
   h += `<div class="grid g3">`;
   FWS.forEach(f => {
     const s = S[f], c = C.frameworks[f];
@@ -126,7 +126,7 @@ renderers.resumen = function (root) {
     <div class="card"><h3>Cómo revisar una ejecución</h3>
     <ol class="pasos"><li>Seleccione la plataforma y la carpeta de reporte con la fecha de la ejecución.</li>
     <li>Abra <b>overview-features.html</b> para revisar los resultados.</li>
-    <li>Consulte <b>Evidencias_Word</b> y <b>Evidencias_PDF</b>; WEB también puede incluir <b>Evidencia_Video</b>.</li>
+    <li>Consulte <b>Evidencias_Word</b> y <b>Evidencias_PDF</b>; WEB también puede incluir <b>Evidencia_Video</b>. En TER_EMU las capturas son imágenes de la pantalla del terminal.</li>
     <li>Compruebe que los archivos estén completos y compártalos solo con personas autorizadas.</li></ol>
     <p class="muted small">Las evidencias pueden contener datos sensibles. Un caso omitido no demuestra que la funcionalidad funcione.</p></div></div>`;
   root.innerHTML = h;
@@ -492,7 +492,7 @@ function gvEx(el, t, txt) { el.innerHTML = `<b class="t">${esc(t)}</b>${esc(txt)
 function gvEstrategia(b) {
   /* Pirámide */
   const niveles = [
-    { n: "Pantalla (WEB / MOBILE)", p: "≈ 10 %", w: "42%", c: "#e11d48", ex: "Un cliente inicia sesión, cotiza y emite una póliza de principio a fin.", tip: "Pocas pruebas y solo de los flujos críticos del negocio. Son más lentas y se rompen con más facilidad." },
+    { n: "Pantalla (WEB / MOBILE / TER_EMU)", p: "≈ 10 %", w: "42%", c: "#e11d48", ex: "Un cliente inicia sesión, cotiza y emite una póliza de principio a fin.", tip: "Pocas pruebas y solo de los flujos críticos del negocio. Son más lentas y se rompen con más facilidad." },
     { n: "Servicios (API)", p: "≈ 30 %", w: "70%", c: "#f59e0b", ex: "El servicio de cotización devuelve la prima correcta para un asegurado de ejemplo.", tip: "Buen equilibrio: rápidas, estables y comprueban las reglas de negocio sin depender de la pantalla." },
     { n: "Componentes / unidades", p: "≈ 60 %", w: "100%", c: "#10b981", ex: "El cálculo de la prima se prueba solo, con cientos de datos, en segundos.", tip: "Las construye normalmente Desarrollo. Son las más rápidas y baratas; aquí conviene detectar la mayoría de los errores." }
   ];

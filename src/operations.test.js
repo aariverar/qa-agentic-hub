@@ -1,6 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { agentPresence, agentStatus, summarizeRuns } from './operations.js';
+import { agentPresence, agentStatus, runsPerDay, successRate, summarizeRuns } from './operations.js';
+
+test('agrupa las ejecuciones por día sin contar las que quedan fuera de la ventana y calcula la tasa de éxito', () => {
+  const now = new Date(2026, 11, 27, 15, 0, 0).getTime();
+  const at = (day, hour = 10) => new Date(2026, 11, day, hour, 0, 0).toISOString();
+  const counts = runsPerDay([{ startedAt: at(27) }, { startedAt: at(27, 1) }, { startedAt: at(26) }, { startedAt: at(14) }, { startedAt: at(13) }, { startedAt: 'no es fecha' }], 14, now);
+  assert.equal(counts.length, 14);
+  assert.equal(counts[13], 2);
+  assert.equal(counts[12], 1);
+  assert.equal(counts[0], 1, 'el día 14 es el primero de la ventana');
+  assert.equal(counts.reduce((sum, value) => sum + value, 0), 4);
+  assert.equal(successRate({ completed: 3, failed: 1 }), 0.75);
+  assert.equal(successRate({ completed: 0, failed: 0 }), null);
+});
 
 test('resume ejecuciones y calcula el promedio solo con duraciones terminadas', () => {
   const runs = [

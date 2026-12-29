@@ -1,5 +1,5 @@
 window.ARCH_DATA = {
- "generado": "07/12/2026 13:30",
+ "generado": "28/12/2026 22:50",
  "raiz": "Raíz del proyecto",
  "archivos": [
   {
@@ -12901,6 +12901,1145 @@ window.ARCH_DATA = {
    "bytes": 4359,
    "capa": "resources",
    "lineas": 245
+  },
+  {
+   "id": "TER_EMU/.gitignore",
+   "fw": "TER_EMU",
+   "nombre": ".gitignore",
+   "ext": "",
+   "bytes": 70,
+   "capa": "config",
+   "lineas": 0
+  },
+  {
+   "id": "TER_EMU/README.md",
+   "fw": "TER_EMU",
+   "nombre": "README.md",
+   "ext": ".md",
+   "bytes": 6546,
+   "capa": "docs",
+   "lineas": 100
+  },
+  {
+   "id": "TER_EMU/azure-pipelines.yml",
+   "fw": "TER_EMU",
+   "nombre": "azure-pipelines.yml",
+   "ext": ".yml",
+   "bytes": 1091,
+   "capa": "config",
+   "lineas": 43
+  },
+  {
+   "id": "TER_EMU/behave.ini",
+   "fw": "TER_EMU",
+   "nombre": "behave.ini",
+   "ext": ".ini",
+   "bytes": 184,
+   "capa": "config",
+   "lineas": 7,
+   "claves": [
+    "default_tags",
+    "paths",
+    "steps_dirs",
+    "format"
+   ]
+  },
+  {
+   "id": "TER_EMU/database.ini",
+   "fw": "TER_EMU",
+   "nombre": "database.ini",
+   "ext": ".ini",
+   "bytes": 365,
+   "capa": "config",
+   "lineas": 8,
+   "claves": [
+    "key_vault_name",
+    "server_name",
+    "database_name",
+    "database_table_name",
+    "secret_name_username",
+    "secret_name_password"
+   ]
+  },
+  {
+   "id": "TER_EMU/requirements-5250.txt",
+   "fw": "TER_EMU",
+   "nombre": "requirements-5250.txt",
+   "ext": ".txt",
+   "bytes": 433,
+   "capa": "config",
+   "lineas": 9
+  },
+  {
+   "id": "TER_EMU/requirements.txt",
+   "fw": "TER_EMU",
+   "nombre": "requirements.txt",
+   "ext": ".txt",
+   "bytes": 327,
+   "capa": "config",
+   "lineas": 16
+  },
+  {
+   "id": "TER_EMU/selftest.py",
+   "fw": "TER_EMU",
+   "nombre": "selftest.py",
+   "ext": ".py",
+   "bytes": 3407,
+   "capa": "config",
+   "lineas": 96,
+   "clases": [],
+   "funciones": [],
+   "imports": [
+    "TER_EMU/src/test/library/terminal.py",
+    "TER_EMU/src/test/library/util_ter.py"
+   ],
+   "steps": []
+  },
+  {
+   "id": "TER_EMU/terminal.properties",
+   "fw": "TER_EMU",
+   "nombre": "terminal.properties",
+   "ext": ".properties",
+   "bytes": 981,
+   "capa": "config",
+   "lineas": 25,
+   "claves": [
+    "emulator",
+    "log",
+    "timeout",
+    "port",
+    "code_page",
+    "model",
+    "verify_cert",
+    "s3270_path",
+    "pcomm_session",
+    "pcomm_profile",
+    "jar"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/features/demoTerminal.feature",
+   "fw": "TER_EMU",
+   "nombre": "demoTerminal.feature",
+   "ext": ".feature",
+   "bytes": 712,
+   "capa": "feature",
+   "lineas": 24,
+   "escenarios": [
+    {
+     "nombre": "Sign On",
+     "tags": [
+      "@PruebaTer1",
+      "@Signon",
+      "@hoja_Signon"
+     ]
+    },
+    {
+     "nombre": "Navegar por el menú",
+     "tags": [
+      "@PruebaTer2",
+      "@Menu",
+      "@hoja_Menu"
+     ]
+    }
+   ],
+   "tags": [
+    "@Menu",
+    "@PruebaTer1",
+    "@PruebaTer2",
+    "@Signon",
+    "@hoja_Menu",
+    "@hoja_Signon"
+   ],
+   "pasos": [
+    {
+     "tipo": "given",
+     "texto": "Usuario abre la aplicación AS400 \"<datos>\""
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario ingresa su usuario \"<datos>\""
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario ingresa su clave \"<datos>\""
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario presiona Enter"
+    },
+    {
+     "tipo": "then",
+     "texto": "Se muestra la pantalla esperada \"<datos>\""
+    },
+    {
+     "tipo": "given",
+     "texto": "Usuario inicia sesión en el AS400 con los datos \"<datos>\""
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario elige la opción del menú \"<datos>\""
+    },
+    {
+     "tipo": "then",
+     "texto": "Se muestra el menú esperado \"<datos>\""
+    }
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/features/environment.py",
+   "fw": "TER_EMU",
+   "nombre": "environment.py",
+   "ext": ".py",
+   "bytes": 6221,
+   "capa": "hooks",
+   "lineas": 164,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "leer_configuracion",
+     "linea": 20
+    },
+    {
+     "nombre": "before_all",
+     "linea": 34
+    },
+    {
+     "nombre": "after_all",
+     "linea": 45
+    },
+    {
+     "nombre": "generate_report",
+     "linea": 49
+    },
+    {
+     "nombre": "terminal",
+     "linea": 89
+    },
+    {
+     "nombre": "before_scenario",
+     "linea": 102
+    },
+    {
+     "nombre": "after_scenario",
+     "linea": 110
+    },
+    {
+     "nombre": "before_step",
+     "linea": 144
+    },
+    {
+     "nombre": "after_step",
+     "linea": 148
+    }
+   ],
+   "imports": [
+    "TER_EMU/src/test/library/db_connection.py",
+    "TER_EMU/src/test/library/terminal.py",
+    "TER_EMU/src/test/library/utils.py",
+    "TER_EMU/src/test/library/variables.py",
+    "TER_EMU/src/test/library/word_generate.py"
+   ],
+   "steps": []
+  },
+  {
+   "id": "TER_EMU/src/test/features/steps/steps_menu.py",
+   "fw": "TER_EMU",
+   "nombre": "steps_menu.py",
+   "ext": ".py",
+   "bytes": 946,
+   "capa": "steps",
+   "lineas": 30,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "step_impl",
+     "linea": 6
+    },
+    {
+     "nombre": "step_impl",
+     "linea": 20
+    },
+    {
+     "nombre": "step_impl",
+     "linea": 27
+    }
+   ],
+   "imports": [
+    "TER_EMU/src/test/pages/pageDemoMenu.py"
+   ],
+   "steps": [
+    {
+     "tipo": "given",
+     "texto": "Usuario inicia sesión en el AS400 con los datos \"{datos}\"",
+     "linea": 6
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario elige la opción del menú \"{datos}\"",
+     "linea": 20
+    },
+    {
+     "tipo": "then",
+     "texto": "Se muestra el menú esperado \"{datos}\"",
+     "linea": 27
+    }
+   ],
+   "usado_por": [
+    "TER_EMU/src/test/features/demoTerminal.feature"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/features/steps/steps_signon.py",
+   "fw": "TER_EMU",
+   "nombre": "steps_signon.py",
+   "ext": ".py",
+   "bytes": 1277,
+   "capa": "steps",
+   "lineas": 44,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "step_impl",
+     "linea": 6
+    },
+    {
+     "nombre": "step_impl",
+     "linea": 20
+    },
+    {
+     "nombre": "step_impl",
+     "linea": 27
+    },
+    {
+     "nombre": "step_impl",
+     "linea": 34
+    },
+    {
+     "nombre": "step_impl",
+     "linea": 41
+    }
+   ],
+   "imports": [
+    "TER_EMU/src/test/pages/pageDemoSignon.py"
+   ],
+   "steps": [
+    {
+     "tipo": "given",
+     "texto": "Usuario abre la aplicación AS400 \"{datos}\"",
+     "linea": 6
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario ingresa su usuario \"{datos}\"",
+     "linea": 20
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario ingresa su clave \"{datos}\"",
+     "linea": 27
+    },
+    {
+     "tipo": "when",
+     "texto": "Usuario presiona Enter",
+     "linea": 34
+    },
+    {
+     "tipo": "then",
+     "texto": "Se muestra la pantalla esperada \"{datos}\"",
+     "linea": 41
+    }
+   ],
+   "usado_por": [
+    "TER_EMU/src/test/features/demoTerminal.feature"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/db_connection.py",
+   "fw": "TER_EMU",
+   "nombre": "db_connection.py",
+   "ext": ".py",
+   "bytes": 2774,
+   "capa": "library",
+   "lineas": 78,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "get_key_secrets",
+     "linea": 9
+    },
+    {
+     "nombre": "get_db_connection",
+     "linea": 31
+    },
+    {
+     "nombre": "save_to_db",
+     "linea": 47
+    }
+   ],
+   "imports": [
+    "TER_EMU/src/test/library/variables.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/features/environment.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/excel_reader.py",
+   "fw": "TER_EMU",
+   "nombre": "excel_reader.py",
+   "ext": ".py",
+   "bytes": 1070,
+   "capa": "library",
+   "lineas": 32,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "data",
+     "linea": 5
+    }
+   ],
+   "imports": [],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/pages/pageDemoMenu.py",
+    "TER_EMU/src/test/pages/pageDemoSignon.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/jt400.py",
+   "fw": "TER_EMU",
+   "nombre": "jt400.py",
+   "ext": ".py",
+   "bytes": 3051,
+   "capa": "library",
+   "lineas": 63,
+   "clases": [
+    {
+     "nombre": "JT400Error",
+     "linea": 11,
+     "metodos": []
+    },
+    {
+     "nombre": "AS400Host",
+     "linea": 27,
+     "metodos": [
+      "__init__",
+      "comando",
+      "consulta",
+      "cerrar"
+     ]
+    }
+   ],
+   "funciones": [
+    {
+     "nombre": "_iniciar_jvm",
+     "linea": 15
+    }
+   ],
+   "imports": [],
+   "steps": []
+  },
+  {
+   "id": "TER_EMU/src/test/library/report_html.py",
+   "fw": "TER_EMU",
+   "nombre": "report_html.py",
+   "ext": ".py",
+   "bytes": 732,
+   "capa": "library",
+   "lineas": 15,
+   "clases": [],
+   "funciones": [],
+   "imports": [],
+   "steps": []
+  },
+  {
+   "id": "TER_EMU/src/test/library/screen_image.py",
+   "fw": "TER_EMU",
+   "nombre": "screen_image.py",
+   "ext": ".py",
+   "bytes": 2424,
+   "capa": "library",
+   "lineas": 55,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "_fuente",
+     "linea": 15
+    },
+    {
+     "nombre": "dibujar",
+     "linea": 24
+    }
+   ],
+   "imports": [],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/library/util_ter.py",
+    "TER_EMU/src/test/library/word_generate.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/terminal.py",
+   "fw": "TER_EMU",
+   "nombre": "terminal.py",
+   "ext": ".py",
+   "bytes": 9863,
+   "capa": "library",
+   "lineas": 238,
+   "clases": [
+    {
+     "nombre": "TerminalError",
+     "linea": 13,
+     "metodos": []
+    },
+    {
+     "nombre": "Destino",
+     "linea": 35,
+     "metodos": []
+    },
+    {
+     "nombre": "Pantalla",
+     "linea": 75,
+     "metodos": [
+      "__init__",
+      "texto",
+      "leer",
+      "contiene",
+      "buscar",
+      "_validar",
+      "__str__"
+     ]
+    },
+    {
+     "nombre": "TerminalSession",
+     "linea": 115,
+     "metodos": [
+      "__init__",
+      "_conectar",
+      "_desconectar",
+      "pantalla",
+      "_escribir",
+      "_mover",
+      "_tecla",
+      "conectada",
+      "conectar",
+      "desconectar",
+      "escribir",
+      "campo",
+      "tecla",
+      "enter",
+      "leer",
+      "contiene",
+      "resaltar",
+      "resaltar_texto",
+      "esperar_pantalla",
+      "esperar_texto",
+      "__enter__",
+      "__exit__"
+     ]
+    }
+   ],
+   "funciones": [
+    {
+     "nombre": "normalizar_tecla",
+     "linea": 22
+    },
+    {
+     "nombre": "parsear_url",
+     "linea": 47
+    },
+    {
+     "nombre": "crear_sesion",
+     "linea": 226
+    }
+   ],
+   "imports": [
+    "TER_EMU/src/test/library/backends/fake_backend.py",
+    "TER_EMU/src/test/library/backends/p5250_backend.py",
+    "TER_EMU/src/test/library/backends/pcomm_backend.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/selftest.py",
+    "TER_EMU/src/test/features/environment.py",
+    "TER_EMU/src/test/library/backends/fake_backend.py",
+    "TER_EMU/src/test/library/backends/p5250_backend.py",
+    "TER_EMU/src/test/library/backends/pcomm_backend.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/util_ter.py",
+   "fw": "TER_EMU",
+   "nombre": "util_ter.py",
+   "ext": ".py",
+   "bytes": 2678,
+   "capa": "library",
+   "lineas": 67,
+   "clases": [
+    {
+     "nombre": "UTIL_TER",
+     "linea": 9,
+     "metodos": [
+      "resaltar",
+      "resaltar_texto",
+      "capture_screenshot",
+      "resolver_secreto",
+      "obtener_contraseña_desde_json",
+      "save_excel_locally",
+      "get_next_id"
+     ]
+    }
+   ],
+   "funciones": [],
+   "imports": [
+    "TER_EMU/src/test/library/screen_image.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/selftest.py",
+    "TER_EMU/src/test/pages/pageDemoMenu.py",
+    "TER_EMU/src/test/pages/pageDemoSignon.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/utils.py",
+   "fw": "TER_EMU",
+   "nombre": "utils.py",
+   "ext": ".py",
+   "bytes": 12466,
+   "capa": "library",
+   "lineas": 300,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "generate_html_for_all_features",
+     "linea": 9
+    },
+    {
+     "nombre": "generate_html_for_each_feature",
+     "linea": 38
+    },
+    {
+     "nombre": "process_data_json",
+     "linea": 62
+    },
+    {
+     "nombre": "count_total_scenarios_and_steps",
+     "linea": 141
+    },
+    {
+     "nombre": "create_report_folder",
+     "linea": 161
+    },
+    {
+     "nombre": "sum_durations_and_average_duration",
+     "linea": 195
+    },
+    {
+     "nombre": "delete_screenshots_folder",
+     "linea": 213
+    },
+    {
+     "nombre": "modify_json_with_img",
+     "linea": 231
+    },
+    {
+     "nombre": "modify_json_with_img2",
+     "linea": 244
+    },
+    {
+     "nombre": "modify_json_behave",
+     "linea": 254
+    },
+    {
+     "nombre": "json_to_junit",
+     "linea": 266
+    }
+   ],
+   "imports": [],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/features/environment.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/variables.py",
+   "fw": "TER_EMU",
+   "nombre": "variables.py",
+   "ext": ".py",
+   "bytes": 746,
+   "capa": "library",
+   "lineas": 12,
+   "clases": [],
+   "funciones": [],
+   "imports": [],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/features/environment.py",
+    "TER_EMU/src/test/library/db_connection.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/word_generate.py",
+   "fw": "TER_EMU",
+   "nombre": "word_generate.py",
+   "ext": ".py",
+   "bytes": 4111,
+   "capa": "library",
+   "lineas": 127,
+   "clases": [],
+   "funciones": [
+    {
+     "nombre": "generate_word_from_table",
+     "linea": 22
+    },
+    {
+     "nombre": "start_up_word",
+     "linea": 56
+    },
+    {
+     "nombre": "copy_existent_word",
+     "linea": 71
+    },
+    {
+     "nombre": "add_image_to_word",
+     "linea": 76
+    },
+    {
+     "nombre": "send_text",
+     "linea": 93
+    },
+    {
+     "nombre": "borrar_word",
+     "linea": 104
+    },
+    {
+     "nombre": "end_to_word",
+     "linea": 109
+    },
+    {
+     "nombre": "generar_secuencia",
+     "linea": 115
+    },
+    {
+     "nombre": "generar_fecha",
+     "linea": 120
+    },
+    {
+     "nombre": "generar_hora",
+     "linea": 125
+    }
+   ],
+   "imports": [
+    "TER_EMU/src/test/library/screen_image.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/features/environment.py",
+    "TER_EMU/src/test/pages/pageDemoMenu.py",
+    "TER_EMU/src/test/pages/pageDemoSignon.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/backends/__init__.py",
+   "fw": "TER_EMU",
+   "nombre": "__init__.py",
+   "ext": ".py",
+   "bytes": 100,
+   "capa": "library",
+   "lineas": 1,
+   "clases": [],
+   "funciones": [],
+   "imports": [],
+   "steps": []
+  },
+  {
+   "id": "TER_EMU/src/test/library/backends/fake_backend.py",
+   "fw": "TER_EMU",
+   "nombre": "fake_backend.py",
+   "ext": ".py",
+   "bytes": 8901,
+   "capa": "library",
+   "lineas": 202,
+   "clases": [
+    {
+     "nombre": "_Campo",
+     "linea": 21,
+     "metodos": [
+      "__init__",
+      "contiene"
+     ]
+    },
+    {
+     "nombre": "_Host",
+     "linea": 30,
+     "metodos": [
+      "__init__",
+      "ir_a_signon",
+      "ir_a_menu",
+      "lineas",
+      "campo_en_cursor",
+      "escribir",
+      "borrar_hasta_fin",
+      "tabular",
+      "tecla",
+      "_enter"
+     ]
+    },
+    {
+     "nombre": "FakeSession",
+     "linea": 163,
+     "metodos": [
+      "__init__",
+      "conectada",
+      "_conectar",
+      "_desconectar",
+      "_requiere_conexion",
+      "pantalla",
+      "_escribir",
+      "_mover",
+      "_tecla"
+     ]
+    }
+   ],
+   "funciones": [
+    {
+     "nombre": "punteado",
+     "linea": 13
+    }
+   ],
+   "imports": [
+    "TER_EMU/src/test/library/terminal.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/library/terminal.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/backends/p5250_backend.py",
+   "fw": "TER_EMU",
+   "nombre": "p5250_backend.py",
+   "ext": ".py",
+   "bytes": 3230,
+   "capa": "library",
+   "lineas": 76,
+   "clases": [
+    {
+     "nombre": "P5250Session",
+     "linea": 10,
+     "metodos": [
+      "__init__",
+      "conectada",
+      "_conectar",
+      "_desconectar",
+      "pantalla",
+      "_escribir",
+      "_mover",
+      "_tecla"
+     ]
+    }
+   ],
+   "funciones": [],
+   "imports": [
+    "TER_EMU/src/test/library/terminal.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/library/terminal.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/library/backends/pcomm_backend.py",
+   "fw": "TER_EMU",
+   "nombre": "pcomm_backend.py",
+   "ext": ".py",
+   "bytes": 4116,
+   "capa": "library",
+   "lineas": 81,
+   "clases": [
+    {
+     "nombre": "PcommSession",
+     "linea": 14,
+     "metodos": [
+      "__init__",
+      "conectada",
+      "_conectar",
+      "_desconectar",
+      "esperar_pantalla",
+      "pantalla",
+      "_escribir",
+      "_mover",
+      "_tecla"
+     ]
+    }
+   ],
+   "funciones": [],
+   "imports": [
+    "TER_EMU/src/test/library/terminal.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/library/terminal.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/pages/pageDemoMenu.py",
+   "fw": "TER_EMU",
+   "nombre": "pageDemoMenu.py",
+   "ext": ".py",
+   "bytes": 2795,
+   "capa": "pages",
+   "lineas": 61,
+   "clases": [
+    {
+     "nombre": "demoMenu",
+     "linea": 8,
+     "metodos": [
+      "__init__",
+      "get_data",
+      "fila",
+      "lecturaexcel",
+      "inicializarWord",
+      "evidencia",
+      "iniciar_sesion",
+      "ejecutar_opcion",
+      "verificarPantalla"
+     ]
+    }
+   ],
+   "funciones": [],
+   "imports": [
+    "TER_EMU/src/test/library/excel_reader.py",
+    "TER_EMU/src/test/library/util_ter.py",
+    "TER_EMU/src/test/library/word_generate.py",
+    "TER_EMU/src/test/pages/Objects/excelObjects.py",
+    "TER_EMU/src/test/pages/Objects/terminalObjects.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/features/steps/steps_menu.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/pages/pageDemoSignon.py",
+   "fw": "TER_EMU",
+   "nombre": "pageDemoSignon.py",
+   "ext": ".py",
+   "bytes": 2949,
+   "capa": "pages",
+   "lineas": 68,
+   "clases": [
+    {
+     "nombre": "demoSignon",
+     "linea": 8,
+     "metodos": [
+      "__init__",
+      "get_data",
+      "fila",
+      "lecturaexcel",
+      "lecturaexcel_escenario",
+      "inicializarWord",
+      "evidencia",
+      "abrir_URL",
+      "ingresaUsuario",
+      "ingresaClave",
+      "presionaEnter",
+      "verificarPantalla"
+     ]
+    }
+   ],
+   "funciones": [],
+   "imports": [
+    "TER_EMU/src/test/library/excel_reader.py",
+    "TER_EMU/src/test/library/util_ter.py",
+    "TER_EMU/src/test/library/word_generate.py",
+    "TER_EMU/src/test/pages/Objects/excelObjects.py",
+    "TER_EMU/src/test/pages/Objects/terminalObjects.py"
+   ],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/features/steps/steps_signon.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/pages/Objects/excelObjects.py",
+   "fw": "TER_EMU",
+   "nombre": "excelObjects.py",
+   "ext": ".py",
+   "bytes": 322,
+   "capa": "objects",
+   "lineas": 14,
+   "clases": [],
+   "funciones": [],
+   "imports": [],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/pages/pageDemoMenu.py",
+    "TER_EMU/src/test/pages/pageDemoSignon.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/pages/Objects/terminalObjects.py",
+   "fw": "TER_EMU",
+   "nombre": "terminalObjects.py",
+   "ext": ".py",
+   "bytes": 424,
+   "capa": "objects",
+   "lineas": 11,
+   "clases": [],
+   "funciones": [],
+   "imports": [],
+   "steps": [],
+   "usado_por": [
+    "TER_EMU/src/test/pages/pageDemoMenu.py",
+    "TER_EMU/src/test/pages/pageDemoSignon.py"
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/pages/Objects/wordObjects.py",
+   "fw": "TER_EMU",
+   "nombre": "wordObjects.py",
+   "ext": ".py",
+   "bytes": 110,
+   "capa": "objects",
+   "lineas": 6,
+   "clases": [],
+   "funciones": [],
+   "imports": [],
+   "steps": []
+  },
+  {
+   "id": "TER_EMU/src/test/resources/data/excel/Data.xlsx",
+   "fw": "TER_EMU",
+   "nombre": "Data.xlsx",
+   "ext": ".xlsx",
+   "bytes": 5853,
+   "capa": "resources",
+   "lineas": 0,
+   "hojas": [
+    {
+     "hoja": "Signon",
+     "columnas": [
+      "Ejecutar",
+      "Escenario",
+      "url",
+      "usuario",
+      "contraseña",
+      "mensaje_esperado"
+     ]
+    },
+    {
+     "hoja": "Menu",
+     "columnas": [
+      "Ejecutar",
+      "Escenario",
+      "url",
+      "usuario",
+      "contraseña",
+      "opcion",
+      "mensaje_esperado"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/resources/data/json/credentials.json",
+   "fw": "TER_EMU",
+   "nombre": "credentials.json",
+   "ext": ".json",
+   "bytes": 205,
+   "capa": "resources",
+   "lineas": 6
+  },
+  {
+   "id": "TER_EMU/src/test/resources/log/log.xlsx",
+   "fw": "TER_EMU",
+   "nombre": "log.xlsx",
+   "ext": ".xlsx",
+   "bytes": 6095,
+   "capa": "resources",
+   "lineas": 0,
+   "hojas": [
+    {
+     "hoja": "Hoja1",
+     "columnas": [
+      "ID",
+      "SCENARIO",
+      "FECHA",
+      "HORA",
+      "TIMER",
+      "ESTADO",
+      "FRAMEWORK",
+      "HOSTNAME"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "TER_EMU/src/test/resources/template/Plantilla2.docx",
+   "fw": "TER_EMU",
+   "nombre": "Plantilla2.docx",
+   "ext": ".docx",
+   "bytes": 66349,
+   "capa": "resources",
+   "lineas": 0
+  },
+  {
+   "id": "TER_EMU/src/test/resources/template_html/icon.ico",
+   "fw": "TER_EMU",
+   "nombre": "icon.ico",
+   "ext": ".ico",
+   "bytes": 169901,
+   "capa": "resources",
+   "lineas": 0
+  },
+  {
+   "id": "TER_EMU/src/test/resources/template_html/logo_tsoft.png",
+   "fw": "TER_EMU",
+   "nombre": "logo_tsoft.png",
+   "ext": ".png",
+   "bytes": 44205,
+   "capa": "resources",
+   "lineas": 0
+  },
+  {
+   "id": "TER_EMU/src/test/resources/template_html/main.js",
+   "fw": "TER_EMU",
+   "nombre": "main.js",
+   "ext": ".js",
+   "bytes": 2852,
+   "capa": "resources",
+   "lineas": 61
+  },
+  {
+   "id": "TER_EMU/src/test/resources/template_html/overview-features.html",
+   "fw": "TER_EMU",
+   "nombre": "overview-features.html",
+   "ext": ".html",
+   "bytes": 21367,
+   "capa": "resources",
+   "lineas": 513
+  },
+  {
+   "id": "TER_EMU/src/test/resources/template_html/report-feature.html",
+   "fw": "TER_EMU",
+   "nombre": "report-feature.html",
+   "ext": ".html",
+   "bytes": 13461,
+   "capa": "resources",
+   "lineas": 200
+  },
+  {
+   "id": "TER_EMU/src/test/resources/template_html/style.css",
+   "fw": "TER_EMU",
+   "nombre": "style.css",
+   "ext": ".css",
+   "bytes": 4115,
+   "capa": "resources",
+   "lineas": 245
   }
  ],
  "aristas": [
@@ -15673,6 +16812,156 @@ window.ARCH_DATA = {
    "de": "MOBILE/src/test/features/appTransferenciasOtrosBancosCelNoHappy.feature",
    "a": "MOBILE/src/test/features/steps/steps_utilitarios.py",
    "tipo": "feature"
+  },
+  {
+   "de": "TER_EMU/selftest.py",
+   "a": "TER_EMU/src/test/library/terminal.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/selftest.py",
+   "a": "TER_EMU/src/test/library/util_ter.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/environment.py",
+   "a": "TER_EMU/src/test/library/db_connection.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/environment.py",
+   "a": "TER_EMU/src/test/library/terminal.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/environment.py",
+   "a": "TER_EMU/src/test/library/utils.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/environment.py",
+   "a": "TER_EMU/src/test/library/variables.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/environment.py",
+   "a": "TER_EMU/src/test/library/word_generate.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/steps/steps_menu.py",
+   "a": "TER_EMU/src/test/pages/pageDemoMenu.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/steps/steps_signon.py",
+   "a": "TER_EMU/src/test/pages/pageDemoSignon.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/db_connection.py",
+   "a": "TER_EMU/src/test/library/variables.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/terminal.py",
+   "a": "TER_EMU/src/test/library/backends/fake_backend.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/terminal.py",
+   "a": "TER_EMU/src/test/library/backends/p5250_backend.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/terminal.py",
+   "a": "TER_EMU/src/test/library/backends/pcomm_backend.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/util_ter.py",
+   "a": "TER_EMU/src/test/library/screen_image.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/word_generate.py",
+   "a": "TER_EMU/src/test/library/screen_image.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/backends/fake_backend.py",
+   "a": "TER_EMU/src/test/library/terminal.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/backends/p5250_backend.py",
+   "a": "TER_EMU/src/test/library/terminal.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/library/backends/pcomm_backend.py",
+   "a": "TER_EMU/src/test/library/terminal.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoMenu.py",
+   "a": "TER_EMU/src/test/library/excel_reader.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoMenu.py",
+   "a": "TER_EMU/src/test/library/util_ter.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoMenu.py",
+   "a": "TER_EMU/src/test/library/word_generate.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoMenu.py",
+   "a": "TER_EMU/src/test/pages/Objects/excelObjects.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoMenu.py",
+   "a": "TER_EMU/src/test/pages/Objects/terminalObjects.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoSignon.py",
+   "a": "TER_EMU/src/test/library/excel_reader.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoSignon.py",
+   "a": "TER_EMU/src/test/library/util_ter.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoSignon.py",
+   "a": "TER_EMU/src/test/library/word_generate.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoSignon.py",
+   "a": "TER_EMU/src/test/pages/Objects/excelObjects.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/pages/pageDemoSignon.py",
+   "a": "TER_EMU/src/test/pages/Objects/terminalObjects.py",
+   "tipo": "import"
+  },
+  {
+   "de": "TER_EMU/src/test/features/demoTerminal.feature",
+   "a": "TER_EMU/src/test/features/steps/steps_menu.py",
+   "tipo": "feature"
+  },
+  {
+   "de": "TER_EMU/src/test/features/demoTerminal.feature",
+   "a": "TER_EMU/src/test/features/steps/steps_signon.py",
+   "tipo": "feature"
   }
  ],
  "stats": {
@@ -15737,6 +17026,28 @@ window.ARCH_DATA = {
     "pages": 41,
     "objects": 1,
     "resources": 15
+   }
+  },
+  "TER_EMU": {
+   "archivos": 42,
+   "python": 23,
+   "lineas_py": 1841,
+   "features": 1,
+   "escenarios": 2,
+   "pasos_definidos": 8,
+   "clases_page": 2,
+   "funciones": 148,
+   "hojas_excel": 3,
+   "por_capa": {
+    "config": 8,
+    "docs": 1,
+    "feature": 1,
+    "hooks": 1,
+    "steps": 2,
+    "library": 14,
+    "pages": 2,
+    "objects": 3,
+    "resources": 10
    }
   }
  }

@@ -1,0 +1,9 @@
+# Librerías opcionales para hablar con un host real. Instálalas solo si las necesitas:
+#   pip install -r requirements.txt
+#   pip install -r requirements-5250.txt
+
+# Emulador p5250 (GPLv3; funciona sobre s3270/ws3270 de x3270, que hay que instalar aparte y poner en terminal.properties).
+p5250==0.1.0
+
+# JT400 (IBM Toolbox for Java) desde Python: comandos CL y consultas DB2 for i. Necesita Java y jt400.jar.
+JPype1>=1.5

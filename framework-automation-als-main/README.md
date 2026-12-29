@@ -1,11 +1,12 @@
 # Framework de automatizacion TSOFT
 
-Este espacio reúne los tres frameworks en un solo proyecto, manteniendo sus
+Este espacio reúne los cuatro frameworks en un solo proyecto, manteniendo sus
 archivos, configuraciones y dependencias separados:
 
 - `API/`: pruebas de servicios API.
 - `WEB/`: pruebas de la aplicación web.
 - `MOBILE/`: pruebas de la aplicación móvil con Appium.
+- `TER_EMU/`: pruebas de aplicaciones de pantalla negra (terminal 5250 / AS400) con el mismo estilo que WEB; trae un host simulado para probar sin conexión (`TER_EMU/README.md`).
 - `ZDOC/`: documentación de arquitectura y guía paso a paso para automatizar (empieza por `ZDOC/README.md`).
 
 Cada framework conserva su propia carpeta `src/test`, `behave.ini` y
@@ -27,6 +28,9 @@ WEB\.venv\Scripts\python.exe -m pip install -r WEB\requirements.txt
 
 py -m venv MOBILE\.venv
 MOBILE\.venv\Scripts\python.exe -m pip install -r MOBILE\requirements.txt
+
+py -m venv TER_EMU\.venv
+TER_EMU\.venv\Scripts\python.exe -m pip install -r TER_EMU\requirements.txt
 ```
 
 ## Ejecutar pruebas
@@ -35,6 +39,7 @@ MOBILE\.venv\Scripts\python.exe -m pip install -r MOBILE\requirements.txt
 .\run-tests.ps1 -Framework API
 .\run-tests.ps1 -Framework WEB
 .\run-tests.ps1 -Framework MOBILE
+.\run-tests.ps1 -Framework TER_EMU
 ```
 
 Para filtrar por etiqueta:

@@ -16,6 +16,29 @@ export function summarizeRuns(runs) {
   };
 }
 
+// Ejecuciones iniciadas por día en los últimos `days` días (el último elemento es hoy).
+export function runsPerDay(runs, days = 14, now = Date.now()) {
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+  const counts = Array(days).fill(0);
+  for (const run of runs) {
+    const time = Date.parse(run.startedAt);
+    if (!Number.isFinite(time)) continue;
+    const day = new Date(time);
+    day.setHours(0, 0, 0, 0);
+    const index = Math.round((day.getTime() - start.getTime()) / 86400000);
+    if (index >= 0 && index < days) counts[index] += 1;
+  }
+  return counts;
+}
+
+// Completadas sobre las que terminaron (completadas + fallidas); null si todavía no terminó ninguna.
+export function successRate(summary) {
+  const finished = summary.completed + summary.failed;
+  return finished ? summary.completed / finished : null;
+}
+
 export function agentStatus(connected, liveRecord, runs, trackingReady = true) {
   if (liveRecord?.status === 'working' || runs.some((run) => run.status === 'working')) return 'Trabajando';
   const latest = runs[runs.length - 1];

@@ -743,6 +743,25 @@ Verificado con pruebas contra páginas locales reales: unicidad de localizadores
 el alternativo, el paso omitido, el valor protegido y la ventana limpia) y **ejecución del Python generado** (acciones,
 validaciones, localizador alternativo y fallo ante un texto distinto). Aún no se probó contra una aplicación real de tu entorno.
 
+### Grabación guiada por caso (`shared/caseBrief.js`)
+
+El caso dice **qué** probar; la aplicación dice **cómo**. Esta guía los cruza sin inventar nada:
+
+1. **Ficha del caso.** Al elegir un caso del diseño aprobado, el hub lee sus pasos, resultado esperado, datos y perfil (por el nombre de
+   las columnas del Excel de Test Designer) y detecta lo que **no define**: sin pasos o con un resultado vago («funciona correctamente»)
+   es obligatorio responder; sin datos concretos, sin texto exacto o sin perfil/punto de partida es recomendable. Las respuestas
+   viajan con la solicitud y el servidor recalcula la ficha (no confía en la del cliente).
+2. **Grabar con la lista delante.** La URL se prellena si el caso la menciona. Los pasos del caso y el resultado esperado se muestran
+   como lista; al detener, cada acción se vincula con su paso (sugerencia por orden, verbos y palabras; editable en cada paso).
+3. **Huecos visibles.** «Cobertura del caso: n de m» y qué paso o resultado esperado no tiene acción grabada, además de las acciones
+   que no pertenecen a ningún paso.
+4. **Escenario con las palabras del caso.** Con vínculos, el flujo se genera directamente (sin depender del modelo): las acciones de un
+   mismo paso forman **una** frase de Gherkin con el texto del caso, el título sale del caso, el feature lleva la etiqueta `@caso_<id>` y
+   «Siguientes pasos» lista lo que falta grabar o validar. Sin vínculos, todo funciona como antes.
+
+Límites: la sugerencia de vínculos es heurística (revísala); el resultado esperado solo queda verificado si grabas una validación
+vinculada a él; no explora la aplicación por su cuenta.
+
 ### Gherkin legible por negocio (`server/gherkinStyle.js`)
 
 - **El agente recibe reglas de estilo** (intención y resultado en vez de mecánica de pantalla, un paso por acción de negocio,

@@ -16,6 +16,13 @@ test('valida la grabación revisada y no acepta URLs con credenciales o parámet
   assert.throws(() => validateRecordingUrl('http://usuario:clave@localhost/'), /URL/);
 });
 
+test('el vínculo con un paso del caso se conserva y solo acepta números válidos', () => {
+  const step = { action: 'click', page: 'http://localhost/form', selector: '#enviar', value: '' };
+  assert.equal(validateRecordedSteps([{ ...step, casoPaso: 3 }])[0].casoPaso, 3);
+  assert.ok(!('casoPaso' in validateRecordedSteps([step])[0]));
+  for (const casoPaso of [0, 42, 1.5, '2']) assert.throws(() => validateRecordedSteps([{ ...step, casoPaso }]), /paso del caso/);
+});
+
 test('valida validaciones: cada tipo exige lo que corresponde y no guarda valores de campos sensibles', () => {
   const base = { action: 'assert', page: 'http://localhost/form', frame: '', tab: 1, value: '' };
   const ok = validateRecordedSteps([{ ...base, selector: '#mensaje', assertion: { type: 'text', expected: 'Bienvenido' } }]);

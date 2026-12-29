@@ -1,4 +1,5 @@
 import { appNameOf, assertSentence, existingStepPatterns, pageSentence, stepSentence, uniqueSentence } from './gherkinStyle.js';
+import { businessSentence, linkCoverage } from '../shared/caseBrief.js';
 
 const workbookPath = 'src\\test\\resources\\data\\excel\\Data.xlsx';
 const objectsPath = 'src\\test\\pages\\Objects\\excelObjects.py';
@@ -47,7 +48,7 @@ function findConstant(content, value) {
   return content.match(new RegExp(`^([A-Za-z_]\\w*)\\s*=\\s*["']${escaped}["']\\s*(?:#.*)?$`, 'm'))?.[1] ?? null;
 }
 
-function plan(steps, framework, limit, title = '') {
+function plan(steps, framework, limit, title = '', context = {}) {
   const existing = new Set((framework.archivos ?? []).map((file) => file.ruta.toLowerCase()));
   const sheets = new Set((framework.excel.hojas ?? []).map((sheet) => sheet.name.toLowerCase()));
   const objects = (framework.archivos ?? []).find((file) => file.ruta.toLowerCase() === objectsPath.toLowerCase());
@@ -97,13 +98,34 @@ function plan(steps, framework, limit, title = '') {
   const usedColumns = new Set(['ejecutar', 'url']);
   const columns = [];
   const protectedFields = [];
+  // Si el caso de prueba está vinculado, las acciones seguidas de un mismo paso del caso forman una sola frase del escenario,
+  // escrita con las palabras del caso; el resto sigue teniendo una frase por acción.
+  const caseSteps = Array.isArray(context.caseSteps) ? context.caseSteps : [];
+  const linkOf = (step) => (Number.isInteger(step.casoPaso) && businessSentence(caseSteps[step.casoPaso - 1]) ? step.casoPaso : 0);
+  const groupAt = [];
+  interactions.forEach((step, index) => {
+    const link = linkOf(step);
+    const last = groupAt[index - 1];
+    groupAt[index] = link && last && last.link === link ? last : { link, first: index };
+  });
+  const uses = [];
+  const groupMembers = {};
   const items = interactions.map((step, index) => {
     const { label, text } = describe(step);
     const isAssert = step.action === 'assert';
-    const sentence = sentenceFor(isAssert ? assertSentence(step, step.label || label) : stepSentence(step, step.label || label), isAssert ? 'then' : 'when');
-    sentence.numbers.push(index + 1);
+    const machine = isAssert ? assertSentence(step, step.label || label) : stepSentence(step, step.label || label);
+    const group = groupAt[index];
+    if (group.first === index) {
+      const members = interactions.map((_, position) => position).filter((position) => groupAt[position] === group);
+      const kind = members.every((position) => interactions[position].action === 'assert') ? 'then' : 'when';
+      group.sentence = sentenceFor(group.link ? businessSentence(caseSteps[group.link - 1]) : machine, kind);
+      group.sentence.numbers.push(index + 1);
+      uses.push({ kind: group.sentence.kind, text: group.sentence.text });
+      if (members.length > 1) groupMembers[index + 1] = members.map((position) => position + 1);
+    }
+    const sentence = group.sentence;
     const item = { action: step.action, tab: step.tab, frame: step.frame, selector: step.selector,
-      key: step.action === 'press' ? step.value : '', text, labelText: step.label || label, human: sentence.text, stepKey: sentence.key, column: null, number: index + 1,
+      key: step.action === 'press' ? step.value : '', text, labelText: step.label || label, human: group.link ? machine : sentence.text, stepKey: sentence.key, column: null, number: index + 1,
       assert: isAssert ? step.assertion.type : '', kind: sentence.kind, timeout: step.timeout ?? 10,
       alternatives: (step.locators ?? []).filter((item) => item.unique && item.selector !== step.selector).slice(0, 3).map((item) => item.selector) };
     const needsColumn = ['fill', 'select', 'check'].includes(step.action) || (isAssert && withExpected.has(step.assertion.type));
@@ -121,11 +143,16 @@ function plan(steps, framework, limit, title = '') {
     return item;
   });
   return { slug, sheet: slug, startUrl, items, columns, finalStep, protectedFields, objectsText, appName, featureTitle,
-    given, then, hasAssertions, sentences: [...sentences.values()] };
+    given, then, hasAssertions, sentences: [...sentences.values()], uses, groupMembers, caseTag: caseTagOf(context.brief?.id) };
 }
 
+const caseTagOf = (id) => {
+  const value = String(id ?? '').replace(/[^A-Za-z0-9_.-]+/g, '_').replace(/^[^A-Za-z0-9_]+/, '').slice(0, 60);
+  return value ? `@caso_${value}` : '';
+};
+
 function render(flow) {
-  const { slug, sheet, startUrl, items, columns, finalStep, objectsText, featureTitle, given, then, sentences } = flow;
+  const { slug, sheet, startUrl, items, columns, finalStep, objectsText, featureTitle, given, then, sentences, uses, groupMembers, caseTag } = flow;
   const className = `page_${slug}`;
   const additions = [];
   const reference = (value, preferred) => {
@@ -157,6 +184,7 @@ function render(flow) {
       + `"espera": ${item.timeout}, "descripcion": ${py(item.human)}},`;
   }).join('\n');
   const keys = sentences.map((sentence) => `    ${py(sentence.key)}: [${sentence.numbers.join(', ')}],`).join('\n');
+  const groups = Object.entries(groupMembers).map(([head, members]) => `    ${head}: [${members.join(', ')}],`).join('\n');
   const finalCheck = then ? `
     def verificar_pagina_final(self):
         pagina = self._pagina(TAB_FINAL)
@@ -180,6 +208,10 @@ ${table}
 # Cada frase del escenario apunta a los pasos grabados que ejecuta (una misma frase puede repetirse en el recorrido).
 FRASES = {
 ${keys}
+}
+# Cuando una frase del caso agrupa varias acciones grabadas, se ejecutan todas, en orden, al llegar a ella.
+GRUPOS = {
+${groups}
 }
 
 
@@ -295,7 +327,9 @@ class ${className}:
     def ejecutar_frase(self, frase):
         veces = self._usadas.get(frase, 0)
         self._usadas[frase] = veces + 1
-        self.ejecutar_paso(FRASES[frase][veces])
+        numero = FRASES[frase][veces]
+        for paso in GRUPOS.get(numero, [numero]):
+            self.ejecutar_paso(paso)
 ${finalCheck}`;
 
   const stepFunctions = sentences.map((sentence) => `@${sentence.kind}(${py(sentence.text)})
@@ -334,15 +368,15 @@ ${stepFunctions}${finalStepFunction}`;
 
   // Given → When (acciones) → Then (validaciones); el verbo cambia solo cuando cambia el tipo de paso.
   let previous = 'given';
-  const lines = items.map((item) => {
-    const word = item.kind === previous ? 'And' : (item.kind === 'then' ? 'Then' : 'When');
-    previous = item.kind;
-    return `    ${word} ${item.human}`;
+  const lines = uses.map((use) => {
+    const word = use.kind === previous ? 'And' : (use.kind === 'then' ? 'Then' : 'When');
+    previous = use.kind;
+    return `    ${word} ${use.text}`;
   });
   if (then) lines.push(`    ${previous === 'then' ? 'And' : 'Then'} ${then}`);
   const feature = `Feature: ${featureTitle}
 
-  @hoja_${sheet}
+  @hoja_${sheet}${caseTag ? ` ${caseTag}` : ''}
   Scenario Outline: ${featureTitle}
     Given ${given.replace('{datos}', '<datos>')}
 ${lines.join('\n')}
@@ -377,34 +411,64 @@ export function isNewFeature(change, framework) {
 }
 
 // Genera, sin consultar al modelo, un flujo completo y nuevo a partir de los pasos grabados.
-export function buildNewFlow(recordedSteps, framework, reason = '', { title = '' } = {}) {
+export function buildNewFlow(recordedSteps, framework, reason = '', { title = '', caseSteps = null, brief = null } = {}) {
   if (!Array.isArray(recordedSteps) || !framework?.excel || !Array.isArray(framework.excel.hojas)
     || !recordedSteps.some((step) => actions.includes(step?.action) && typeof step.selector === 'string'
       && typeof step.page === 'string' && typeof step.value === 'string')) return null;
   const steps = recordedSteps.map((step) => ({ ...step, tab: step.tab ?? 1, frame: step.frame ?? '' }));
+  const context = { caseSteps, brief };
+  const caseTitle = brief?.titulo ? brief.titulo.replace(new RegExp(`^${String(brief.id ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s:.-]*`, 'i'), '') : '';
+  const effectiveTitle = title || caseTitle;
   let limit = steps.length;
-  let flow = plan(steps, framework, limit, title);
+  let flow = plan(steps, framework, limit, effectiveTitle, context);
   let rendered = render(flow);
   while (limit > 1 && (rendered.lengths.some((length) => length > maxFileLength) || flow.columns.length > 90)) {
     limit = Math.min(limit - 1, Math.floor(limit * 0.8));
-    flow = plan(steps, framework, limit, title);
+    flow = plan(steps, framework, limit, effectiveTitle, context);
     rendered = render(flow);
   }
   if (flow.startUrl.length > 500) return null;
   const total = steps.filter((step) => actions.includes(step.action)).length;
+  const coverage = brief ? linkCoverage(brief, steps) : null;
+  const resultEntry = coverage?.items.find((item) => item.tipo === 'resultado');
   const notes = [`Se creó un flujo nuevo e independiente (${flow.slug}): ${rendered.paths.feature}, ${rendered.paths.steps}, ${rendered.paths.page}, ${rendered.paths.locators} (localizadores), `
     + `la hoja ${flow.sheet} del Excel y sus constantes nuevas en excelObjects.py. No modifica los features, steps ni pages de otros flujos.`,
   'Cada paso grabado se ejecuta desde una frase del escenario escrita en lenguaje de negocio (sin selectores ni numeración) y todos los datos se leen de la fila del Excel; la fila se creó con Ejecutar="NO".',
   `El título («${flow.featureTitle}») y los nombres de los campos salen de lo grabado: revísalos y ajústalos para que reflejen la intención de negocio.`,
-  'Las verificaciones se infieren de lo grabado (URL final de la navegación); no comprueban el resultado de negocio.'];
+  resultEntry?.estado === 'cubierto' ? 'Las validaciones vinculadas al resultado esperado del caso comprueban lo que el caso pide.'
+    : 'Las verificaciones se infieren de lo grabado (URL final de la navegación); no comprueban el resultado de negocio.'];
+  if (coverage) {
+    notes.push(`Vínculo con el caso ${brief.id}: ${coverage.cubiertos} de ${coverage.total} elementos del caso tienen acciones grabadas; `
+      + 'las frases del escenario usan el texto del caso y la etiqueta del feature lo identifica para la trazabilidad.');
+  }
   if (flow.items.length < total) notes.push(`Se incluyeron los primeros ${flow.items.length} de ${total} pasos por el límite de tamaño de los archivos.`);
   if (reason) notes.push(reason);
   const pending = [{
     tipo: 'aclarar', paso: 'Activar y revisar la fila de datos',
     motivo: 'La fila del Excel se crea con Ejecutar="NO" y con los valores observados en la grabación.',
     acciones: ['Revisar los datos ficticios de la hoja nueva', 'Cambiar Ejecutar a SI en la fila que se ejecutará'],
-    verificacion: 'Confirmar por escrito el resultado esperado del flujo; la verificación actual solo comprueba la URL final.',
+    verificacion: resultEntry?.estado === 'cubierto' ? 'Confirmar que el valor esperado de cada validación coincide con el resultado esperado del caso.'
+      : 'Confirmar por escrito el resultado esperado del flujo; la verificación actual solo comprueba la URL final.',
   }];
+  if (coverage) {
+    const missing = coverage.items.filter((item) => item.estado === 'sin_accion');
+    if (missing.length) {
+      pending.push({
+        tipo: 'aclarar', paso: `Completar lo que el caso pide y no se grabó (${missing.map((item) => (item.tipo === 'resultado' ? 'resultado esperado' : `paso ${item.n}`)).join(', ')})`,
+        motivo: `El caso ${brief.id} pide: ${missing.map((item) => `«${item.texto}»`).join('; ')}. Ninguna acción grabada quedó vinculada a ello.`.slice(0, 600),
+        acciones: ['Graba de nuevo el tramo que falta y vincula cada acción con el paso del caso', 'Para el resultado esperado, usa «Validar» sobre el elemento que lo muestra'],
+        verificacion: 'Confirmar por escrito que cada paso del caso y su resultado esperado están cubiertos por la grabación.',
+      });
+    }
+    if (coverage.sinPaso.length) {
+      pending.push({
+        tipo: 'aclarar', paso: `Acciones grabadas que no pertenecen a ningún paso del caso (${coverage.sinPaso.join(', ')})`,
+        motivo: 'Esas acciones se ejecutan como frases propias del escenario, redactadas a partir de lo grabado.',
+        acciones: ['Vincúlalas con el paso del caso que corresponda o elimínalas si sobran'],
+        verificacion: 'Confirmar que el escenario no hace nada que el caso no pida.',
+      });
+    }
+  }
   if (flow.protectedFields.length) {
     pending.push({
       tipo: 'aclarar', paso: 'Completar valores protegidos',

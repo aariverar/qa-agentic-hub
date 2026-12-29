@@ -69,6 +69,10 @@ export function validateRecordedSteps(steps) {
     const locators = cleanLocators(step.locators);
     if (locators.length) cleaned.locators = locators;
     if (step.skip === true) cleaned.skip = true;
+    if (step.casoPaso !== undefined && step.casoPaso !== null) {
+      if (!Number.isInteger(step.casoPaso) || step.casoPaso < 1 || step.casoPaso > 41) throw badRequest('El paso del caso vinculado no es válido.');
+      cleaned.casoPaso = step.casoPaso;
+    }
     if (step.timeout !== undefined) {
       if (!Number.isInteger(step.timeout) || step.timeout < 1 || step.timeout > 120) throw badRequest('La espera de un paso debe estar entre 1 y 120 segundos.');
       cleaned.timeout = step.timeout;

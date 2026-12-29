@@ -3,6 +3,7 @@ import { agents } from './agents.js';
 import { request } from './api.js';
 import { useConfirm } from './ConfirmDialog.jsx';
 import { summarizeRuns, taskNames } from './operations.js';
+import { AgentCards, KpiGrid, StatusBar } from './ProductivityCards.jsx';
 import { useCan } from './auth/session.js';
 
 const names = Object.fromEntries(agents.map((agent) => [agent.id, agent.name]));
@@ -164,20 +165,10 @@ export default function ProductivityDashboard({ data, token, onChanged, unavaila
         : !data || unavailable ? <p className="productivity__note">{unavailable ? 'El historial no está disponible; revisa el aviso superior.' : 'Cargando historial…'}</p> : (
         <>
           <p className="productivity__note">Los indicadores miden actividad, no calidad ni productividad humana. El promedio incluye ejecuciones completadas y fallidas; excluye las interrumpidas, canceladas y en curso.</p>
-          <div className="metric-grid">
-            {[
-              ['Iniciadas', summary.started], ['Completadas', summary.completed], ['Fallidas', summary.failed],
-              ['En curso', summary.working], ['Interrumpidas o canceladas', summary.interrupted + summary.cancelled], ['Tiempo promedio', duration(summary.averageMs)],
-              ['Aprobadas', summary.approved], ['Rechazadas', summary.rejected], ['Pendientes de aprobación', summary.pending],
-            ].map(([label, value]) => <div className="metric-card" key={label}><span>{label}</span><strong>{value}</strong></div>)}
-          </div>
+          <KpiGrid summary={summary} runs={runs} />
+          <StatusBar summary={summary} />
           <h2>Por agente</h2>
-          <div className="metric-agents">
-            {Object.keys(taskNames).map((id) => {
-              const agent = summarizeRuns(runs.filter((run) => run.agent === id));
-              return <p key={id}><strong>{names[id]}</strong> · {agent.started} iniciadas · {agent.completed} completadas · {agent.failed} fallidas · promedio {duration(agent.averageMs)}</p>;
-            })}
-          </div>
+          <AgentCards runs={runs} />
           <h2>Historial de ejecuciones</h2>
           {can('project:clear') && <section className="danger-zone" aria-label="Limpiar proyecto">
             <div>

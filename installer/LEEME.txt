@@ -1,0 +1,26 @@
+TSOFT QA Agentic Hub
+
+Qué se instaló
+  Todo lo necesario viene incluido: no hace falta instalar Node.js, Python, Git ni navegadores.
+
+Cómo usarlo
+  1. Abre «TSOFT QA Agentic Hub» desde el menú Inicio (o el acceso directo del escritorio).
+     Se abre una ventana de consola minimizada (no la cierres mientras lo uses) y tu navegador en el hub.
+  2. Para que los agentes respondan necesitas GitHub Copilot:
+     - Abre «Configuración TSOFT QA Agentic Hub» en el menú Inicio.
+     - Quita el # de la línea COPILOT_GITHUB_TOKEN y pega tu token de GitHub (cuenta con Copilot activo).
+     - Guarda, cierra la ventana del hub y ábrelo de nuevo.
+  3. Para cerrar el hub, cierra la ventana de consola.
+
+Dónde quedan tus datos (no se borran al actualizar ni al desinstalar)
+  %LOCALAPPDATA%\Oficina3D
+    framework\       framework de automatización (tus features, pages y Excel)
+    config.env       tu configuración
+    access-code.txt  código de acceso de este equipo
+
+Actualizar
+  Ejecuta el instalador de la versión nueva encima de la anterior. Tu configuración, proyectos y framework se conservan.
+
+Requisitos y límites
+  - Windows 10 u 11 de 64 bits y conexión a internet (Copilot y los perfiles de los agentes la usan).
+  - Las evidencias en Word que genere el framework pueden necesitar Microsoft Word instalado.

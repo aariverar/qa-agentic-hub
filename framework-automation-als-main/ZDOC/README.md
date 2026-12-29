@@ -17,6 +17,7 @@ definidos, **no resultados de una ejecución**.
 | Las pruebas de servicios | [API](./02-arquitectura-api.md) |
 | Las pruebas de sitios web y su video | [WEB](./03-arquitectura-web.md) |
 | Las pruebas de aplicaciones móviles | [MOBILE](./04-arquitectura-mobile.md) |
+| Las pruebas de pantalla negra (terminal 5250 / AS400) | [TER_EMU](./06-arquitectura-ter-emu.md) |
 | Cómo solicitar nuevos casos o una plataforma | [Guía de ampliación](./05-guia-nueva-plataforma.md) |
 
 ## Qué recibe el equipo

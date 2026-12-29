@@ -1,0 +1,43 @@
+trigger:
+- framework/1.0.0
+
+pool:
+  vmImage: 'windows-latest'
+
+steps:
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '3.12'
+    addToPath: true
+
+- task: PowerShell@2
+  inputs:
+    targetType: 'inline'
+    script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+  displayName: 'Install dependencies'
+
+# Sin host real, el pipeline usa el emulador simulado (emulator=fake). Para un IBM i real,
+# define TER_EMU_EMULATOR y las variables de entorno de las claves (%ENV:AS400_PASSWORD% en el Excel).
+- task: PowerShell@2
+  inputs:
+    targetType: 'inline'
+    script: |
+      python selftest.py
+      behave --tags=@Signon,@Menu
+  displayName: 'Run behave tests'
+  continueOnError: true
+
+- task: PublishBuildArtifacts@1
+  inputs:
+    PathtoPublish: 'src/test/reports'
+    ArtifactName: 'ter-emu-report'
+    publishLocation: 'Container'
+
+- task: PublishTestResults@2
+  inputs:
+    testResultsFormat: 'JUnit'
+    testResultsFiles: 'output.xml'
+    failTaskOnFailedTests: false
+  displayName: 'Publish Test Results'

@@ -18,11 +18,24 @@ import { askAutomation, askFrameworkReview } from './automation.js';
 import { AgentRuntime } from './agentRuntime.js';
 import { createCritic } from './critic.js';
 import { loadEnvFile, resolveConfig } from './config.js';
+import { isPackaged, openBrowser, packagedEnvironment, persistentAccessCode, seedFramework } from './packaged.js';
 
 loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)));
+const packaged = isPackaged();
+let packagedPaths = null;
+if (packaged) {
+  // Instalación: la configuración de la persona vive junto a sus datos (config.env) y el hub trae su propio Python y Chromium.
+  loadEnvFile(path.join(resolveConfig().dataDirectory, 'config.env'));
+  packagedPaths = packagedEnvironment(process.env.QA_HUB_HOME);
+}
 const config = resolveConfig();
 const dataDirectory = config.dataDirectory;
-const accessToken = config.accessToken || randomBytes(24).toString('base64url');
+const frameworkDirectory = packaged && !process.env.QA_HUB_FRAMEWORK_DIR ? path.join(dataDirectory, 'framework') : config.frameworkDirectory;
+if (packaged) {
+  const seeded = await seedFramework(packagedPaths.frameworkSeed, frameworkDirectory);
+  if (seeded.copied) console.log(`Framework de automatización preparado en ${frameworkDirectory} (${seeded.copied} archivos nuevos).`);
+}
+const accessToken = config.accessToken || (packaged ? await persistentAccessCode(dataDirectory) : randomBytes(24).toString('base64url'));
 const store = new DocumentStore(path.join(dataDirectory, 'documents'));
 await store.initialize();
 const activityStore = new ActivityStore(dataDirectory);
@@ -65,12 +78,26 @@ const app = createApp({
   askIntelligence,
   askAutomation,
   askFrameworkReview,
-  frameworkDirectory: config.frameworkDirectory,
+  frameworkDirectory,
   accessToken,
+  ...(packaged && { staticDirectory: packagedPaths.staticDirectory, allowedOrigins: [`http://127.0.0.1:${config.port}`, `http://localhost:${config.port}`] }),
 });
-app.listen(config.port, '127.0.0.1', () => {
-  console.log(`Servidor de agentes disponible en http://127.0.0.1:${config.port}`);
-  if (!config.accessToken) {
-    console.log(`Código de acceso para esta sesión: ${accessToken}`);
+const address = `http://127.0.0.1:${config.port}`;
+const openUrl = `${address}/#acceso=${accessToken}`;
+const listener = app.listen(config.port, '127.0.0.1', () => {
+  console.log(`Servidor de agentes disponible en ${address}`);
+  if (!config.accessToken || packaged) {
+    console.log(`Código de acceso${packaged ? '' : ' para esta sesión'}: ${accessToken}`);
   }
+  if (packaged && !process.env.QA_HUB_NO_BROWSER) openBrowser(openUrl);
+});
+listener.on('error', (error) => {
+  if (packaged && error.code === 'EADDRINUSE') {
+    // Segunda vez que se abre el acceso directo: el hub ya corre, así que solo se abre el navegador.
+    console.log('El hub ya está en ejecución; se abre en el navegador.');
+    if (!process.env.QA_HUB_NO_BROWSER) openBrowser(openUrl);
+    setTimeout(() => process.exit(0), 800);
+    return;
+  }
+  throw error;
 });

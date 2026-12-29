@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import path from 'node:path';
 import { AgentRuntime } from './agentRuntime.js';
 import { createAuth } from './http/auth.js';
 import { createContext } from './http/context.js';
@@ -20,19 +21,21 @@ import { registerReplayRoutes } from './routes/replays.js';
 import { registerSystemRoutes } from './routes/system.js';
 import { registerTraceRoutes } from './routes/trace.js';
 
-const allowedOrigins = new Set(['http://127.0.0.1:5173', 'http://localhost:5173']);
+const defaultOrigins = ['http://127.0.0.1:5173', 'http://localhost:5173'];
 
 // Ensambla el servidor: seguridad local, límites de tamaño y un módulo de rutas por agente (ver server/routes).
+// En la versión instalable `staticDirectory` sirve la interfaz compilada desde el mismo servidor (sin Vite).
 export function createApp({
   store, activityStore, audit, checkpoints, traceStore, reportDirectory, askAgent, askDesigner, askIntelligence, askAutomation, askFrameworkReview,
   frameworkDirectory, executeWeb = runWebTag, listScenarios = listWebScenarios, executeScenario = runWebScenario, listCases = listWebCases,
   executeCases = runWebCases, proposeCases = proposeWebCases, validateWebChange, startRecording = startWebRecording, startReplay = startWebReplay, accessToken,
   agentRunner, skillStore, runtime = new AgentRuntime({ runner: agentRunner, skills: skillStore }), askCritic,
-  authStore = null, github = null,
+  authStore = null, github = null, staticDirectory = null, allowedOrigins: extraOrigins = [],
 }) {
   if (typeof accessToken !== 'string' || accessToken.length < 24) {
     throw new Error('El servidor necesita un código de acceso de al menos 24 caracteres.');
   }
+  const allowedOrigins = new Set([...defaultOrigins, ...extraOrigins]);
   const auth = createAuth({ accessToken, authStore, activityStore, traceStore });
   const app = express();
   app.disable('x-powered-by');
@@ -49,6 +52,11 @@ export function createApp({
     }
     next();
   });
+  if (staticDirectory) {
+    // La interfaz es pública dentro de esta computadora (sin datos); la API sigue exigiendo el código de acceso.
+    app.use(express.static(staticDirectory));
+    app.use((req, res, next) => (req.method === 'GET' && !req.path.startsWith('/api/') ? res.sendFile(path.join(staticDirectory, 'index.html')) : next()));
+  }
   // Identifica a la persona antes de leer el cuerpo; los permisos se comprueban después, cuando ya se conoce el proyecto.
   app.use(auth.authenticate);
   app.use('/api/designer', express.json({ limit: '1mb' }));

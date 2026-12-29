@@ -1,4 +1,4 @@
-"""Escanea API, WEB y MOBILE y genera ZDOC\\web\\data.js para el visor.
+"""Escanea API, WEB, MOBILE y TER_EMU y genera ZDOC\\web\\data.js para el visor.
 
 Uso (desde cualquier carpeta):
     python ZDOC\\tools\\generar_arch_web.py
@@ -19,9 +19,9 @@ from datetime import datetime
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SALIDA = os.path.join(RAIZ, "ZDOC", "web", "data.js")
-FRAMEWORKS = ["API", "WEB", "MOBILE"]
+FRAMEWORKS = ["API", "WEB", "MOBILE", "TER_EMU"]
 
-IGNORAR_DIRS = {"__pycache__", ".venv", ".git", "reports", "Evidencias", "Evidencias_Word", "Evidencias_PDF", "Evidencia_Video", "screenshots", "drivers", "node_modules"}
+IGNORAR_DIRS = {"__pycache__", ".venv", ".git", "reports", "Evidencias", "Evidencias_Word", "Evidencias_PDF", "Evidencia_Video", "screenshots", "drivers", "node_modules", "propuestas"}
 IGNORAR_ARCHIVOS = {"json.pretty.output", "New.pretty.output", "output.xml"}
 EXT_TEXTO = {".py", ".feature", ".ini", ".properties", ".md", ".txt", ".yml", ".yaml", ".html", ".css", ".js", ".json", ".ps1"}
 EXT_BINARIO_NOMBRADO = {".xlsx", ".docx", ".png", ".jpg", ".ico", ".exe", ".wdp"}
@@ -164,9 +164,11 @@ def patron_paso(texto):
 
 
 def main():
+    # --solo=TER_EMU actualiza solo esos frameworks y conserva la instantánea anterior de los demás.
+    solo = next((a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--solo=")), None)
     archivos, aristas = [], []
     stats = {}
-    for fw in FRAMEWORKS:
+    for fw in (solo or FRAMEWORKS):
         fw_dir = os.path.join(RAIZ, fw)
         if not os.path.isdir(fw_dir):
             continue
@@ -242,11 +244,21 @@ def main():
         if ar["a"] in por_id:
             por_id[ar["a"]].setdefault("usado_por", []).append(ar["de"])
 
+    aristas = [a for a in aristas if a["a"] in por_id]
+    if solo:
+        with open(SALIDA, "r", encoding="utf-8") as f:
+            anterior = json.loads(f.read().split("=", 1)[1].rstrip().rstrip(";"))
+        pertenece = lambda ruta: ruta.split("/", 1)[0] in solo
+        archivos = [a for a in anterior["archivos"] if not pertenece(a["id"])] + archivos
+        aristas = [a for a in anterior["aristas"] if not pertenece(a["de"])] + aristas
+        stats = {fw: (stats.get(fw) or anterior["stats"].get(fw)) for fw in FRAMEWORKS if stats.get(fw) or anterior["stats"].get(fw)}
+        archivos.sort(key=lambda a: FRAMEWORKS.index(a["fw"]) if a["fw"] in FRAMEWORKS else 99)
+
     datos = {
         "generado": datetime.now().strftime("%d/%m/%Y %H:%M"),
         "raiz": "Raíz del proyecto",
         "archivos": archivos,
-        "aristas": [a for a in aristas if a["a"] in por_id],
+        "aristas": aristas,
         "stats": stats,
     }
     os.makedirs(os.path.dirname(SALIDA), exist_ok=True)

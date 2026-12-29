@@ -21,6 +21,27 @@ npm run dev        # servidor en :4310 e interfaz en http://127.0.0.1:5173
    Con ese código entras como administrador de tu equipo.
 3. Si algo falla, ejecuta `npm run doctor`: lista qué falta y cómo arreglarlo.
 
+## Instalador para equipos sin nada instalado (Windows)
+
+`npm run package` genera `build\out\TSOFT-QA-Agentic-Hub-Setup-<versión>.exe` (unos 450 MB). Trae **todo incluido**: Node.js, Python 3.12
+con las librerías del framework, Chromium de Playwright, la interfaz compilada, el servidor minificado, las skills y una copia inicial del
+framework. En el equipo de destino no hace falta instalar nada ni tener permisos de administrador (se instala para el usuario).
+
+- **Construir** (en tu equipo de desarrollo, con internet): `npm ci` y `npm run package`. La primera vez descarga Python, Chromium e
+  Inno Setup (queda en `build\`); después solo rehace lo que cambió. `--rebuild-runtime` vuelve a preparar Python y Chromium.
+- **Verificar sin el entorno de desarrollo:** `npm run package:verify [carpeta]` arranca el hub con un entorno limpio (sin Node, Python,
+  Git ni variables) y comprueba interfaz, API, Python, Chromium, framework y Behave.
+- **Instalar y usar:** ejecutar el instalador y abrir «TSOFT QA Agentic Hub» del menú Inicio. El navegador se abre ya con sesión de
+  administrador local (código en `#acceso=`, que se borra de la dirección). Para que respondan los agentes hace falta Copilot: en
+  «Configuración TSOFT QA Agentic Hub» se pega `COPILOT_GITHUB_TOKEN` (token de una cuenta con Copilot) y se reinicia.
+- **Actualizar:** ejecutar el instalador nuevo encima. Cierra el hub si está abierto y conserva todo lo de la persona: `config.env`, proyectos,
+  auditoría y el framework. Del framework solo llegan los archivos nuevos de cada versión; nunca se pisa ni se restituye lo que la persona
+  editó o borró (`seed.json` lo registra).
+- **Datos:** `%LOCALAPPDATA%\Oficina3D` (`framework\`, `config.env`, `access-code.txt`). No se borran al desinstalar.
+- **Límites:** solo Windows 10/11 de 64 bits; necesita internet (Copilot y los perfiles de los agentes); las evidencias en Word pueden
+  necesitar Microsoft Word; el servidor está minificado, no cifrado (dificulta leerlo, no lo hace imposible); el instalador no está
+  firmado, así que Windows SmartScreen mostrará un aviso hasta que se firme con un certificado.
+
 ## El framework de automatización
 
 El framework Behave/Playwright (`framework-automation-als-main`) **va incluido en este repositorio** (sin `.venv`,

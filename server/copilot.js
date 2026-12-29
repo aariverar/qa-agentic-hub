@@ -45,7 +45,9 @@ export async function runAgent(profile, instructions, input, { timeoutMs = 12000
     await client.start();
     const auth = await client.getAuthStatus();
     if (!auth.isAuthenticated) {
-      throw new Error('Copilot no está autenticado. Ejecuta GitHub Copilot CLI, inicia sesión y vuelve a intentarlo.');
+      throw new Error(process.env.QA_HUB_HOME
+        ? 'Copilot no está autenticado. Abre «Configuración» en el menú Inicio, pega tu token de GitHub con acceso a Copilot en COPILOT_GITHUB_TOKEN, guarda y reinicia el hub.'
+        : 'Copilot no está autenticado. Ejecuta GitHub Copilot CLI, inicia sesión y vuelve a intentarlo.');
     }
     session = await client.createSession({
       model,

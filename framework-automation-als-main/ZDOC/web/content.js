@@ -18,6 +18,12 @@ window.ARCH_CONTENT = {
       evidencia:"Word, PDF y capturas", log:"Registro en la nube opcional", ci:"Sin configuración incluida",
       plataforma:"Aplicación Android en dispositivo o emulador",
       resumen:"Comprueba flujos de una aplicación móvil mediante un dispositivo o emulador."
+    },
+    TER_EMU: {
+      motor:"Terminal 5250 (AS400)", runner:"Behave", datos:"Casos en Excel",
+      evidencia:"Word, PDF e imágenes de la pantalla", log:"Base de datos opcional", ci:"Configurado con host simulado",
+      plataforma:"Aplicaciones de pantalla negra (IBM i / AS400)",
+      resumen:"Comprueba flujos en una pantalla negra mediante un emulador de terminal. Trae un host simulado para probar sin conexión."
     }
   },
 
@@ -77,6 +83,15 @@ window.ARCH_CONTENT = {
         after_step:["Asocia las capturas al detalle del reporte."],
         after_scenario:["Cierra el caso y conserva el Word si corresponde."],
         after_all:["Prepara el HTML y los documentos Word y PDF; cierra la conexión con el dispositivo."]
+      },
+      TER_EMU: {
+        before_all:["Lee terminal.properties (emulador, tiempos) y prepara el registro opcional."],
+        before_scenario:["Crea la sesión del terminal, sin conectar, y prepara el documento del caso."],
+        before_step:["Prepara la lista de imágenes de pantalla de la acción."],
+        step:["Abre la sesión con la url de inicio del Excel, escribe en los campos, pulsa teclas y comprueba el texto de la pantalla."],
+        after_step:["Asocia las imágenes de pantalla al detalle del reporte."],
+        after_scenario:["Cierra la sesión del terminal y conserva el Word si corresponde."],
+        after_all:["Prepara el HTML y los Word; convierte a PDF si hay Word y, si falla, conserva los Word."]
       }
     },
     artefactos: {
@@ -113,17 +128,21 @@ window.ARCH_CONTENT = {
     comunes:["hostname","username","os_info","cpu_info","cpu_cores","total_memory","timezone_info","current_datetimex"],
     API:["framework","api","tipo_prueba","herramienta","python_version"],
     WEB:["browser","nombre","apellido","correo","telefono"],
-    MOBILE:["dispositivo","escenario","aplicacion","android","proyecto"]
+    MOBILE:["dispositivo","escenario","aplicacion","android","proyecto"],
+    TER_EMU:["browser (emulador)","nombre (sistema)","apellido (usuario)","correo (escenario)","telefono (mensaje esperado)"]
   },
 
   riesgos: [
-    {s:"Alta", t:"Información sensible en evidencias", d:"Los documentos, capturas, videos y mensajes pueden contener datos personales o credenciales.", r:"Usar datos de prueba autorizados y limitar acceso, distribución y conservación.", fw:"API WEB MOBILE"},
-    {s:"Alta", t:"Credenciales en archivos de configuración o datos", d:"Los archivos del proyecto pueden contener información sensible.", r:"Revisar accesos y retirar o rotar credenciales expuestas según las políticas aplicables.", fw:"API WEB MOBILE"},
-    {s:"Media", t:"Resultados incompletos", d:"Una interrupción o error durante el cierre puede dejar un reporte sin todos sus archivos.", r:"Revisar la salida y confirmar que existan y abran el HTML y las evidencias esperadas.", fw:"API WEB MOBILE"},
-    {s:"Media", t:"Requisitos del PDF y video", d:"El PDF necesita Word en Windows y pywin32; el video WEB necesita FFmpeg de Playwright.", r:"Verificar los requisitos en cada equipo, también en los servidores de ejecución.", fw:"API WEB MOBILE"},
-    {s:"Media", t:"Archivo anterior en un reporte", d:"Si falla la limpieza de evidencias o capturas, pueden quedar archivos de ejecuciones anteriores.", r:"Revisar advertencias y fechas; respaldar antes de cualquier limpieza autorizada.", fw:"API WEB MOBILE"},
+    {s:"Alta", t:"Información sensible en evidencias", d:"Los documentos, capturas, videos y mensajes pueden contener datos personales o credenciales.", r:"Usar datos de prueba autorizados y limitar acceso, distribución y conservación.", fw:"API WEB MOBILE TER_EMU"},
+    {s:"Alta", t:"Credenciales en archivos de configuración o datos", d:"Los archivos del proyecto pueden contener información sensible.", r:"Revisar accesos y retirar o rotar credenciales expuestas según las políticas aplicables.", fw:"API WEB MOBILE TER_EMU"},
+    {s:"Media", t:"Resultados incompletos", d:"Una interrupción o error durante el cierre puede dejar un reporte sin todos sus archivos.", r:"Revisar la salida y confirmar que existan y abran el HTML y las evidencias esperadas.", fw:"API WEB MOBILE TER_EMU"},
+    {s:"Media", t:"Requisitos del PDF y video", d:"El PDF necesita Word en Windows y pywin32; el video WEB necesita FFmpeg de Playwright.", r:"Verificar los requisitos en cada equipo, también en los servidores de ejecución.", fw:"API WEB MOBILE TER_EMU"},
+    {s:"Media", t:"Archivo anterior en un reporte", d:"Si falla la limpieza de evidencias o capturas, pueden quedar archivos de ejecuciones anteriores.", r:"Revisar advertencias y fechas; respaldar antes de cualquier limpieza autorizada.", fw:"API WEB MOBILE TER_EMU"},
     {s:"Media", t:"Ejecución automática no refleja siempre el fallo", d:"Los procesos existentes de API y WEB pueden terminar en éxito aun con pruebas fallidas.", r:"Revisar los resultados detallados y ajustar el control del proceso con el equipo técnico.", fw:"API WEB"},
-    {s:"Media", t:"La comprobación no cubre todo", d:"Un caso omitido no valida una funcionalidad; API comprueba contenido en respuestas JSON.", r:"Acordar la cobertura necesaria y revisar los casos omitidos.", fw:"API WEB MOBILE"}
+    {s:"Media", t:"La comprobación no cubre todo", d:"Un caso omitido no valida una funcionalidad; API comprueba contenido en respuestas JSON.", r:"Acordar la cobertura necesaria y revisar los casos omitidos.", fw:"API WEB MOBILE TER_EMU"},
+    {s:"Alta", t:"Emulador de terminal sin validar contra el host real", d:"TER_EMU se probó con un host simulado; los emuladores reales (IBM Personal Communications, p5250) y JT400 aún no se validaron contra un IBM i.", r:"Probar primero una pantalla sencilla en el ambiente real y ajustar posiciones y textos antes de ampliar los casos. Revisar la licencia de p5250 (GPLv3).", fw:"TER_EMU"},
+    {s:"Media", t:"Las pantallas dependen del sistema", d:"Las posiciones de los campos y los textos de pantalla cambian entre sistemas o versiones y pueden romper los casos.", r:"Centralizar posiciones y textos en terminalObjects.py y revisarlos cuando cambie la aplicación.", fw:"TER_EMU"},
+    {s:"Alta", t:"Claves de acceso al host", d:"Una clave escrita en el Excel puede quedar en el repositorio y en las evidencias.", r:"Usar %ENV:NOMBRE% en el Excel con variables de entorno o un almacén de secretos.", fw:"TER_EMU"}
   ],
 
   guia: {
@@ -158,7 +177,7 @@ window.ARCH_CONTENT = {
         {t:"6. Pirámide de pruebas y alcance funcional", s:"Dónde automatizar cada cosa",
          d:["Priorizar verificaciones rápidas y estables en los niveles más bajos (componentes y servicios/API) y reservar las pruebas por pantalla (WEB y MOBILE) para los flujos de negocio de extremo a extremo.",
             "Evitar depender solo de pruebas por pantalla: son más lentas y frágiles.",
-            "En este proyecto: API para servicios, WEB para portales y MOBILE para aplicaciones móviles."]},
+            "En este proyecto: API para servicios, WEB para portales, MOBILE para aplicaciones móviles y TER_EMU para aplicaciones de pantalla negra (terminal AS400)."]},
         {t:"7. Preparación de la aplicación a probar", s:"Facilidad de ser probada",
          d:["Pedir al equipo de desarrollo que la aplicación sea fácil de probar: identificadores estables en pantalla, servicios accesibles y ambientes controlables.",
             "Revisar en conjunto riesgos como datos cambiantes, tiempos de respuesta variables, autenticación y dependencias externas.",
@@ -166,7 +185,7 @@ window.ARCH_CONTENT = {
         {t:"8. Arquitectura y herramientas", s:"Una base sólida y reutilizable",
          d:["Basarse en una arquitectura de automatización genérica (en capas): casos de prueba, lógica de negocio, interacción técnica, datos y reportes.",
             "Elegir herramientas por su ajuste al contexto, soporte, costo y habilidades del equipo; no por moda.",
-            "Reutilizar componentes comunes entre API, WEB y MOBILE para reducir duplicidad.",
+            "Reutilizar componentes comunes entre API, WEB, MOBILE y TER_EMU para reducir duplicidad.",
             "Valorar una prueba de concepto antes de comprometer una herramienta."]}
        ]},
       {g:"Gobierno", c:"#7c3aed", sub:"Quién decide, qué reglas se siguen y cómo se controla",
@@ -220,7 +239,7 @@ window.ARCH_CONTENT = {
             "Confirmar que el proceso automático refleje correctamente los fallos; hoy API y WEB pueden terminar en éxito aun con pruebas fallidas."]},
         {t:"17. Ejecución y reportes", s:"Resultados entendibles",
          d:["Cada ejecución genera un reporte HTML con el detalle de aprobados, fallidos y omitidos.",
-            "Evidencias por caso: documentos Word y PDF y, en WEB, video de la página.",
+            "Evidencias por caso: documentos Word y PDF y, en WEB, video de la página; en TER_EMU, imágenes de la pantalla del terminal.",
             "Reportar a la gerencia en lenguaje de negocio: estado, riesgos y tendencia."]},
         {t:"18. Análisis de fallos", s:"Distinguir defecto de problema de la prueba",
          d:["Ante un fallo, revisar si es un defecto real, un problema de datos o ambiente, o un caso mal mantenido.",
@@ -244,7 +263,8 @@ window.ARCH_CONTENT = {
     casos: {
       API:["Definir la solicitud, respuesta esperada y datos de prueba.","El equipo técnico actualiza el Excel y los casos necesarios.","Revisar el reporte y los documentos por servicio."],
       WEB:["Definir las acciones y resultados esperados en la página.","El equipo técnico prepara datos, casos y acciones.","Decidir si se necesita video y controlar el acceso a las evidencias."],
-      MOBILE:["Definir el flujo y el dispositivo o emulador.","El equipo técnico prepara los datos, la conexión y los casos.","Revisar el reporte, los documentos y las capturas."]
+      MOBILE:["Definir el flujo y el dispositivo o emulador.","El equipo técnico prepara los datos, la conexión y los casos.","Revisar el reporte, los documentos y las capturas."],
+      TER_EMU:["Definir la url de inicio, las pantallas, los campos y el resultado esperado de cada pantalla.","El equipo técnico prepara el Excel, las posiciones de pantalla y los casos; las claves se toman de variables de entorno, no del Excel.","Probar primero con el host simulado y luego con el emulador real; revisar las imágenes de pantalla y controlar el acceso a las evidencias."]
     }
   }
 };

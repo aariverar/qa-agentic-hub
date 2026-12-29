@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { request } from './api.js';
 import { useConfirm } from './ConfirmDialog.jsx';
 import ReplayPanel from './ReplayPanel.jsx';
+import { checklistOf, linkCoverage, suggestLinks } from '../shared/caseBrief.js';
 
 const actionLabels = {
   navigate: 'Navegar', click: 'Clic', fill: 'Ingresar dato',
@@ -13,10 +14,13 @@ const assertionLabels = {
   disabled: 'Está deshabilitado', value: 'El valor es…', checked: 'Está marcado', unchecked: 'Está desmarcado', url: 'La dirección contiene…',
 };
 const expectsValue = new Set(['text', 'contains', 'value', 'url']);
+const clip = (text, size = 70) => (text.length > size ? `${text.slice(0, size - 1)}…` : text);
 
-export default function AutomationRecorder({ token, projectId, projectName, disabled, onReviewed }) {
+// `guide` es la ficha del caso a automatizar (shared/caseBrief.js): se muestra como lista de pasos a seguir y, al terminar,
+// cada acción grabada se vincula con el paso del caso que cumple para que el feature use las palabras del caso.
+export default function AutomationRecorder({ token, projectId, projectName, disabled, onReviewed, guide = null, initialUrl = '' }) {
   const confirm = useConfirm();
-  const [url, setUrl] = useState('');
+  const [url, setUrl] = useState(initialUrl);
   const [recording, setRecording] = useState(null);
   const [steps, setSteps] = useState([]);
   const [working, setWorking] = useState(false);
@@ -24,6 +28,11 @@ export default function AutomationRecorder({ token, projectId, projectName, disa
   const [reviewed, setReviewed] = useState(false);
   const [error, setError] = useState('');
   const current = useRef(null);
+  const checklist = useMemo(() => checklistOf(guide), [guide]);
+
+  useEffect(() => {
+    if (initialUrl) setUrl((value) => value || initialUrl);
+  }, [initialUrl]);
 
   useEffect(() => {
     current.current = recording;
@@ -116,12 +125,28 @@ export default function AutomationRecorder({ token, projectId, projectName, disa
       const value = await response.json();
       current.current = value;
       setRecording(value);
-      setSteps(value.steps);
+      setSteps(guide ? withSuggestedLinks(value.steps) : value.steps);
     } catch (failure) {
       setError(failure.message);
     } finally {
       setWorking(false);
     }
+  }
+
+  // Sugiere a qué paso del caso pertenece cada acción (solo las que aún no tienen vínculo); la persona lo corrige.
+  function withSuggestedLinks(items, force = false) {
+    const links = suggestLinks(guide, items);
+    return items.map((item, index) => {
+      if (!force && item.casoPaso) return item;
+      const { casoPaso, ...rest } = item;
+      return links[index] ? { ...rest, casoPaso: links[index] } : rest;
+    });
+  }
+
+  function relink() {
+    setSteps((items) => withSuggestedLinks(items, true));
+    setReviewed(false);
+    onReviewed(null);
   }
 
   async function discard() {
@@ -182,8 +207,18 @@ export default function AutomationRecorder({ token, projectId, projectName, disa
   }
 
   const isRecording = recording?.status === 'recording';
+  const coverage = guide && recording && !isRecording && steps.length ? linkCoverage(guide, steps) : null;
+  const stateOf = (entry) => coverage?.items.find((item) => item.n === entry.n)?.estado;
   return <section className="automation-change automation-recorder" aria-label="Grabación de navegación">
     <strong>2 · Grabación WEB</strong>
+    {guide && <div className="case-guide" aria-label="Guía del caso a grabar">
+      <strong>Sigue el caso {guide.id}{guide.titulo ? `: ${guide.titulo}` : ''}</strong>
+      <ol>{checklist.map((entry) => <li key={entry.n} className={`case-guide__item${stateOf(entry) ? ` case-guide__item--${stateOf(entry)}` : ''}`}>
+        {entry.tipo === 'resultado' ? <><b>Resultado esperado: </b>{entry.texto}</> : entry.texto}
+        {stateOf(entry) && <span className="case-guide__state">{stateOf(entry) === 'cubierto' ? 'con acción grabada' : 'sin acción grabada'}</span>}
+      </li>)}</ol>
+      <small>Haz el recorrido en este orden, con datos ficticios. Para el resultado esperado usa «Validar» sobre el elemento que lo muestra. Al detener la grabación, cada acción se vincula con su paso del caso (puedes corregirlo).</small>
+    </div>}
     <p>Usa datos ficticios; no ingreses contraseñas, tokens ni información sensible.</p>
     <details>
       <summary>Precauciones y alcance de la grabación</summary>
@@ -203,8 +238,16 @@ export default function AutomationRecorder({ token, projectId, projectName, disa
       {steps.length > 0 && <p>Revisa los {steps.length} pasos, incluidos sus selectores, ventanas, marcos y datos.</p>}
       <div className="automation-recorder__steps">
       {steps.map((step, index) => <details className="automation-recorder__step" key={index}>
-        <summary>{index + 1}. {actionLabels[step.action] || step.action} · ventana {step.tab || 1}{step.label ? ` · ${step.label}` : step.selector && ` · ${step.selector}`}{step.skip ? ' · omitido' : ''}</summary>
+        <summary>{index + 1}. {actionLabels[step.action] || step.action} · ventana {step.tab || 1}{step.label ? ` · ${step.label}` : step.selector && ` · ${step.selector}`}{step.casoPaso ? ` · paso ${step.casoPaso} del caso` : ''}{step.skip ? ' · omitido' : ''}</summary>
         <div className="automation-recorder__step-content">
+        {guide && step.action !== 'navigate' && <>
+          <label htmlFor={`record-case-step-${index}`}>Paso del caso que cumple esta acción</label>
+          <select id={`record-case-step-${index}`} value={step.casoPaso ?? ''} disabled={disabled}
+            onChange={(event) => updateStep(index, 'casoPaso', event.target.value ? Number(event.target.value) : undefined)}>
+            <option value="">Ninguno (acción sin paso del caso)</option>
+            {checklist.map((entry) => <option key={entry.n} value={entry.n}>{entry.tipo === 'resultado' ? 'Resultado esperado' : `Paso ${entry.n}`} · {clip(entry.texto)}</option>)}
+          </select>
+        </>}
         <label htmlFor={`record-page-${index}`}>Página, sin parámetros</label>
         <input id={`record-page-${index}`} value={step.page} onChange={(event) => updateStep(index, 'page', event.target.value)} disabled={disabled} />
         {step.frame && <>
@@ -262,6 +305,14 @@ export default function AutomationRecorder({ token, projectId, projectName, disa
       </details>)}
       </div>
       {steps.length === 0 && <p>No hay pasos para revisar.</p>}
+      {coverage && <div className="case-guide case-guide--coverage" role="status">
+        <strong>Cobertura del caso: {coverage.cubiertos} de {coverage.total}</strong>
+        {coverage.items.filter((item) => item.estado === 'sin_accion').map((item) => <p key={item.n} className="analyst-error">
+          Sin acción grabada: {item.tipo === 'resultado' ? 'resultado esperado' : `paso ${item.n}`} · {clip(item.texto, 90)}
+        </p>)}
+        {coverage.sinPaso.length > 0 && <p>Acciones sin paso del caso: {coverage.sinPaso.join(', ')}. Vincúlalas o elimínalas.</p>}
+        <button className="analyst-link" type="button" disabled={disabled} onClick={relink}>Volver a sugerir los vínculos</button>
+      </div>}
       {steps.length > 0 && <button className="analyst-link" type="button" disabled={disabled} onClick={addUrlAssertion}>Agregar una validación de la dirección de la página final</button>}
       {steps.length > 0 && <ReplayPanel token={token} projectId={projectId} projectName={projectName} steps={steps} disabled={disabled || working} />}
       <label className="analyst-consent">

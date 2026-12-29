@@ -75,6 +75,70 @@ function run(directory) {
   });
 }
 
+test('un flujo vinculado a un caso usa las palabras del caso, agrupa las acciones de cada paso y ejecuta todo de verdad', { timeout: 120000 }, async (t) => {
+  try {
+    await access(python);
+  } catch {
+    t.skip('El entorno Python del framework no está instalado.');
+    return;
+  }
+  const server = createServer((_req, res) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(`<!doctype html><meta charset="utf-8"><label for="correo">Correo electrónico</label><input id="correo">
+      <label for="clave">Contraseña</label><input id="clave" type="password">
+      <button id="entrar" onclick="document.getElementById('mensaje').textContent='Bienvenido, ' + document.getElementById('correo').value">Entrar</button><div id="mensaje"></div>`);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())));
+  const at = { page: `http://127.0.0.1:${server.address().port}/`, frame: '', tab: 1 };
+  const loc = (kind, selector) => ({ kind, selector, count: 1, unique: true });
+  const brief = { id: 'CP-001', titulo: 'CP-001 Ingreso permitido para un cliente', pasos: ['1. Ingresar sus datos de acceso', 'Presionar el botón Entrar'],
+    resultado: 'Se muestra el mensaje «Bienvenido, ana»' };
+  const caseSteps = [...brief.pasos, brief.resultado];
+  const recording = [
+    { ...at, action: 'navigate', selector: '', value: '' },
+    { ...at, action: 'fill', selector: '#correo', label: 'Correo electrónico', value: 'ana', casoPaso: 1, locators: [loc('id', '#correo')] },
+    { ...at, action: 'fill', selector: '#clave', label: 'Contraseña', value: '[PROTEGIDO]', casoPaso: 1, locators: [loc('id', '#clave')] },
+    { ...at, action: 'click', selector: '#entrar', label: 'Entrar', casoPaso: 2, locators: [loc('id', '#entrar')] },
+    { ...at, action: 'assert', selector: '#mensaje', label: 'Mensaje', casoPaso: 3, assertion: { type: 'text', expected: 'Bienvenido, ana' }, locators: [loc('id', '#mensaje')] },
+  ];
+  const framework = { archivos: [{ ruta: 'src\\test\\pages\\Objects\\excelObjects.py', contenido: 'nombreExcel = "Data.xlsx"' }], excel: { ruta: 'x', hojas: [] } };
+  const flow = buildNewFlow(recording, framework, '', { caseSteps, brief });
+  const feature = flow.cambios.find((change) => change.ruta.endsWith('.feature')).contenido;
+  assert.match(feature, /Feature: Ingreso permitido para un cliente\n/);
+  assert.match(feature, /@hoja_flujo_\S+ @caso_CP-001/);
+  assert.match(feature, /When Ingresar sus datos de acceso\n\s+And Presionar el botón Entrar\n\s+Then Se muestra el mensaje "Bienvenido, ana"\n/);
+  assert.ok(!/Usuario completa/.test(feature), 'las dos acciones del paso 1 forman una sola frase del caso');
+  const page = flow.cambios.find((change) => /\\pages\\page_/.test(change.ruta)).contenido;
+  assert.match(page, /GRUPOS = \{\n\s+1: \[1, 2\],/);
+  assert.ok(!flow.siguientesPasos.some((item) => /caso pide|no pertenecen/.test(`${item.paso} ${item.motivo}`)), 'cobertura completa: no quedan huecos del caso');
+  assert.match(flow.respuesta, /3 de 3 elementos del caso/);
+
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'flow-case-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await prepare(flow, { clave: 'dato-de-prueba' }, directory);
+  const executed = await run(directory);
+  assert.equal(executed.ok, true, executed.error);
+  assert.ok(executed.evidencias.filter((text) => /Correo|Contrase/.test(text)).length >= 2, 'se ejecutaron las dos acciones agrupadas en la primera frase');
+  assert.ok(executed.evidencias.some((text) => /Mensaje/.test(text)));
+});
+
+test('el flujo señala lo que el caso pide y no se grabó, y las acciones sin paso del caso', () => {
+  const at = { page: 'http://127.0.0.1:1/', frame: '', tab: 1 };
+  const brief = { id: 'CP-9', titulo: 'x', pasos: ['Abrir el formulario', 'Enviar la solicitud'], resultado: 'Se muestra "Listo"' };
+  const recording = [
+    { ...at, action: 'navigate', selector: '', value: '' },
+    { ...at, action: 'click', selector: '#a', label: 'Enviar', value: '', casoPaso: 2 },
+    { ...at, action: 'click', selector: '#b', label: 'Extra', value: '' },
+  ];
+  const framework = { archivos: [], excel: { ruta: 'x', hojas: [] } };
+  const flow = buildNewFlow(recording, framework, '', { caseSteps: [...brief.pasos, brief.resultado], brief });
+  const missing = flow.siguientesPasos.find((item) => /no se grabó/.test(item.paso));
+  assert.match(missing.paso, /paso 1, resultado esperado/);
+  assert.ok(flow.siguientesPasos.some((item) => /no pertenecen a ningún paso/.test(item.paso)));
+  assert.match(flow.cambios.find((change) => change.ruta.endsWith('.feature')).contenido, /When Enviar la solicitud\n\s+And Usuario hace clic en/);
+});
+
 test('el código generado ejecuta acciones y validaciones reales, usa localizadores alternativos y falla con un resultado incorrecto', { timeout: 120000 }, async (t) => {
   try {
     await access(python);

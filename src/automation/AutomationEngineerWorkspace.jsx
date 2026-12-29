@@ -1,15 +1,20 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readExecutionStream, request } from '../api.js';
 import { useConfirm } from '../ConfirmDialog.jsx';
 import AutomationRecorder from '../AutomationRecorder.jsx';
 import AgentProgress from '../AgentProgress.jsx';
 import RoleNotice from '../auth/RoleNotice.jsx';
 import { useAgentProgress } from '../useAgentProgress.js';
+import { buildCaseBrief } from '../../shared/caseBrief.js';
 import { downloadTextFile, openEvidence } from './evidence.js';
 import ProposalResult from './ProposalResult.jsx';
 import ReviewChat from './ReviewChat.jsx';
 
 const jsonHeaders = { 'Content-Type': 'application/json' };
+const answerFields = [
+  ['pasos', 'Pasos del caso (uno por línea)'], ['resultado', 'Resultado esperado exacto'],
+  ['datos', 'Datos ficticios a usar'], ['acceso', 'Perfil y punto de partida de la grabación'],
+];
 
 // Pantalla de Automation Engineer: diseño o grabación → propuesta → aprobación cambio por cambio → prueba del flujo.
 export default function AutomationEngineerWorkspace({ token, projectId, projectName, runs, onActivity, onReview, onBusyChange, onProgressChange }) {
@@ -40,6 +45,12 @@ export default function AutomationEngineerWorkspace({ token, projectId, projectN
   const [flowProposalId, setFlowProposalId] = useState(null);
   const [flowTest, setFlowTest] = useState(null);
   const [independentReview, setIndependentReview] = useState(true);
+  const [useCaseGuide, setUseCaseGuide] = useState(true);
+  const [caseAnswers, setCaseAnswers] = useState({});
+  const selectedCase = useMemo(() => cases.find((item) => item.id === caseId) ?? null, [cases, caseId]);
+  const brief = useMemo(() => (useCaseGuide && selectedCase ? buildCaseBrief(selectedCase, caseAnswers) : null), [useCaseGuide, selectedCase, caseAnswers]);
+  const cleanAnswers = Object.fromEntries(Object.entries(caseAnswers).filter(([, value]) => value.trim()));
+  const blockedByCase = Boolean(brief && !brief.listo);
   const reviewRecording = useCallback((steps) => {
     setRecordedSteps(steps);
     setConsent(false);
@@ -62,6 +73,7 @@ export default function AutomationEngineerWorkspace({ token, projectId, projectN
     setScenarioTitle('');
     setRecordedSteps(null);
     setRecordingGuide(null);
+    setCaseAnswers({});
     setCases([]);
     setResult(null);
     setDraftDirectory('');
@@ -112,7 +124,7 @@ export default function AutomationEngineerWorkspace({ token, projectId, projectN
 
   async function submit(event, focus) {
     event?.preventDefault();
-    if (busy || !projectId || !consent || (!selected && !recordedSteps)) return;
+    if (busy || !projectId || !consent || (!selected && !recordedSteps) || blockedByCase) return;
     setBusy(true);
     onBusyChange(true);
     setError('');
@@ -125,7 +137,8 @@ export default function AutomationEngineerWorkspace({ token, projectId, projectN
     } });
     try {
       const body = { projectId, designerRunId: selected || null, consent: true, caseId: caseId.trim(), additionalContext: additionalContext.trim(),
-        ...(focus && { focus }), ...(scenarioTitle.trim() && { scenarioTitle: scenarioTitle.trim() }), ...(recordedSteps && { recordedSteps, recordingReviewed: true }), ...(!independentReview && { independentReview: false }) };
+        ...(focus && { focus }), ...(scenarioTitle.trim() && { scenarioTitle: scenarioTitle.trim() }), ...(recordedSteps && { recordedSteps, recordingReviewed: true }), ...(!independentReview && { independentReview: false }),
+        ...(brief && { caseGuided: true, caseAnswers: cleanAnswers }) };
       const response = await request('/api/automation', token, {
         method: 'POST', headers: { ...jsonHeaders, 'X-Progress-Id': progressId }, body: JSON.stringify(body),
       });
@@ -373,11 +386,35 @@ export default function AutomationEngineerWorkspace({ token, projectId, projectN
           {designs.map((run) => <option key={run.id} value={run.id}>Versión {run.version ?? 'histórica'} · {new Date(run.startedAt).toLocaleString('es')}</option>)}
         </select>
         {designs.length === 0 && <p>Sin diseños aprobados: usa una grabación revisada.</p>}
-        {selected && <><label htmlFor="automation-case">ID del caso a automatizar (opcional)</label>
-          <select id="automation-case" value={caseId} onChange={(event) => setCaseId(event.target.value)} disabled={busy || loadingCases}>
+        {selected && <><label htmlFor="automation-case">Caso a automatizar (recomendado: la guía de grabación sale del caso)</label>
+          <select id="automation-case" value={caseId} onChange={(event) => { setCaseId(event.target.value); setCaseAnswers({}); }} disabled={busy || loadingCases}>
             <option value="">{loadingCases ? 'Cargando casos…' : 'Analizar todo el diseño'}</option>
             {cases.map((item) => <option key={item.id} value={item.id}>{item.id} · {item.titulo}</option>)}
           </select></>}
+        {selectedCase && <label className="analyst-consent">
+          <input type="checkbox" checked={useCaseGuide} onChange={(event) => setUseCaseGuide(event.target.checked)} disabled={busy} />
+          <span>Guiar la grabación con este caso: sus pasos son la lista a seguir y el escenario usa sus palabras.</span>
+        </label>}
+        {brief && <div className="case-guide" aria-label="Ficha del caso">
+          <strong>{brief.id} · {brief.titulo}</strong>
+          {brief.perfil && <small>Perfil: {brief.perfil}</small>}
+          {brief.pasos.length > 0 && <ol>{brief.pasos.map((step, index) => <li key={index}>{step}</li>)}</ol>}
+          {brief.resultado && <p><b>Resultado esperado:</b> {brief.resultado}</p>}
+          {brief.datos && <p><b>Datos:</b> {brief.datos}</p>}
+          {(brief.preguntas.length > 0 || Object.keys(cleanAnswers).length > 0) && <div className="case-guide__questions">
+            <strong>{brief.listo ? 'Conviene precisar' : 'Falta información para automatizar este caso'}</strong>
+            {answerFields.filter(([id]) => brief.preguntas.some((item) => item.id === id) || caseAnswers[id]).map(([id, label]) => {
+              const question = brief.preguntas.find((item) => item.id === id);
+              return <div key={id}>
+                <label htmlFor={`case-answer-${id}`}>{label}{question?.bloqueante ? ' (obligatorio)' : ''}</label>
+                {question && <small>{question.pregunta} {question.ayuda}</small>}
+                <textarea id={`case-answer-${id}`} rows={id === 'pasos' ? 4 : 2} maxLength={2000} value={caseAnswers[id] ?? ''} disabled={busy}
+                  onChange={(event) => setCaseAnswers((current) => ({ ...current, [id]: event.target.value }))} />
+              </div>;
+            })}
+          </div>}
+          {blockedByCase && <p className="analyst-error">Responde lo obligatorio para continuar: sin eso la automatización validaría algo inventado.</p>}
+        </div>}
       </div>
       <ReviewChat projectId={projectId} busy={busy} reviewing={reviewing} consent={reviewConsent} onConsentChange={setReviewConsent}
         messages={reviewMessages} draft={reviewDraft} onDraftChange={setReviewDraft} error={reviewError} transcriptRef={reviewTranscript}
@@ -391,7 +428,8 @@ export default function AutomationEngineerWorkspace({ token, projectId, projectN
           <p>Parte desde un estado conocido y graba el recorrido necesario para llegar al tramo. La nueva grabación no se fusiona con la anterior. Iniciar y detener siguen siendo acciones manuales.</p>
           <button type="button" className="analyst-link" disabled={busy} onClick={() => setRecordingGuide(null)}>Ocultar guía</button>
         </div>}
-        <AutomationRecorder key={projectId || 'sin-proyecto'} token={token} projectId={projectId} projectName={projectName} disabled={busy} onReviewed={reviewRecording} />
+        <AutomationRecorder key={projectId || 'sin-proyecto'} token={token} projectId={projectId} projectName={projectName} disabled={busy} onReviewed={reviewRecording}
+          guide={brief} initialUrl={brief?.urlSugerida ?? ''} />
       </div>
       <div className="automation-section">
         <details className="automation-extra">
@@ -415,7 +453,7 @@ export default function AutomationEngineerWorkspace({ token, projectId, projectN
         <span>Revisión independiente: otro modelo revisa la propuesta antes de que apruebes los cambios.</span>
       </label>
       <p>Para grabaciones se planifican primero los datos Excel, después el Gherkin y sus steps y componentes. Se envían las cabeceras del Excel, no sus filas existentes.</p>
-      <button className="analyst-button" type="submit" disabled={!projectId || !consent || busy || (!selected && !recordedSteps)}>
+      <button className="analyst-button" type="submit" disabled={!projectId || !consent || busy || blockedByCase || (!selected && !recordedSteps)}>
         {busy ? 'Analizando framework o aplicando cambio…' : 'Analizar y preparar propuesta'}
       </button>
     </form>}

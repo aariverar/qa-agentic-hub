@@ -7,14 +7,17 @@ export function venvDirectory(root) {
   return path.join(root, 'WEB', '.venv');
 }
 
-export function venvPython(root, platform = process.platform) {
+export function venvPython(root, platform = process.platform, env = process.env) {
+  // La versión instalable trae su propio Python (QA_HUB_PYTHON) y no depende de un entorno virtual en el framework.
+  if (env.QA_HUB_PYTHON) return env.QA_HUB_PYTHON;
   return platform === 'win32'
     ? path.join(venvDirectory(root), 'Scripts', 'python.exe')
     : path.join(venvDirectory(root), 'bin', 'python');
 }
 
 // En Windows el paquete vive en Lib\site-packages; en Linux y macOS en lib/python3.X/site-packages.
-export function playwrightDriver(root, platform = process.platform) {
+export function playwrightDriver(root, platform = process.platform, env = process.env) {
+  if (env.QA_HUB_PLAYWRIGHT_DRIVER) return env.QA_HUB_PLAYWRIGHT_DRIVER;
   const venv = venvDirectory(root);
   const tail = ['playwright', 'driver', 'package', 'index.mjs'];
   if (platform === 'win32') return path.join(venv, 'Lib', 'site-packages', ...tail);

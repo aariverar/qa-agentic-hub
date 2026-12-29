@@ -7,6 +7,7 @@ import { saveWebDraft } from '../webFramework.js';
 import { excelScope, frameworkScope, reportsScope } from '../toolScopes.js';
 import { featureOf } from '../traceability.js';
 import { validateRecordedSteps } from '../webRecorder.js';
+import { buildCaseBrief, checklistOf, linkCoverage } from '../../shared/caseBrief.js';
 
 // Automation Engineer: propone cambios al framework (feature, steps, pages y Excel); cada cambio se aprueba por separado.
 export function registerAutomationRoutes(app, ctx) {
@@ -37,6 +38,24 @@ export function registerAutomationRoutes(app, ctx) {
     if (typeof expectedResult !== 'string' || expectedResult.length > 2000) {
       invalid('El resultado esperado debe tener hasta 2000 caracteres.');
     }
+    // Guía por caso: lo que el caso no define lo responde la persona; el servidor recalcula la ficha y no confía en la del cliente.
+    const caseAnswers = req.body?.caseAnswers ?? {};
+    if (!caseAnswers || typeof caseAnswers !== 'object' || Array.isArray(caseAnswers)
+      || Object.entries(caseAnswers).some(([key, value]) => !['pasos', 'resultado', 'datos', 'acceso'].includes(key) || typeof value !== 'string' || value.length > 2000)) {
+      invalid('Las respuestas sobre el caso no son válidas.');
+    }
+    const guided = req.body?.caseGuided === true;
+    const caseRow = caseId ? run.handoff?.casos?.find((item) => item.id === caseId) : null;
+    if (guided && !caseRow) invalid('La guía por caso necesita elegir un caso del diseño aprobado.');
+    const brief = guided ? buildCaseBrief(caseRow, caseAnswers) : null;
+    if (brief && !brief.listo) {
+      invalid(`Responde antes lo que el caso no define: ${brief.preguntas.filter((item) => item.bloqueante).map((item) => item.id).join(', ')}.`);
+    }
+    const caseSteps = brief ? checklistOf(brief).map((entry) => entry.texto) : null;
+    const flowOptions = { title: '', caseSteps, brief };
+    const goal = expectedResult.trim() || brief?.resultado || '';
+    const caseContext = [additionalContext.trim(), brief?.datos && `Datos del caso: ${brief.datos}`, brief?.acceso && `Acceso y punto de partida: ${brief.acceso}`]
+      .filter(Boolean).join('\n').slice(0, 4000);
     const focus = req.body?.focus;
     const scenarioTitle = req.body?.scenarioTitle ?? '';
     if (typeof scenarioTitle !== 'string' || scenarioTitle.length > 100) invalid('El nombre del escenario debe tener hasta 100 caracteres.');
@@ -51,7 +70,7 @@ export function registerAutomationRoutes(app, ctx) {
     // Lectura por herramientas (solo lectura, acotada a estos archivos): QA_HUB_TOOLS=off vuelve a enviar todo el framework como texto.
     const toolkit = process.env.QA_HUB_TOOLS === 'off' ? null
       : run.task.setToolScope({ framework: frameworkScope(context), excel: excelScope(context) });
-    const proposalOptions = { focus, onProgress: run.progress, toolMode: Boolean(toolkit?.names.length), scenarioTitle: scenarioTitle.trim() };
+    const proposalOptions = { focus, onProgress: run.progress, toolMode: Boolean(toolkit?.names.length), scenarioTitle: scenarioTitle.trim(), caseSteps, brief };
     let proposal;
     let changes;
     const prepare = async (candidate) => {
@@ -59,16 +78,16 @@ export function registerAutomationRoutes(app, ctx) {
       return prepareWebProposal(frameworkDirectory, context, candidate, validateWebChange);
     };
     try {
-      proposal = await askAutomation(run.handoff, framework, caseId, additionalContext.trim(), recordedSteps, expectedResult.trim(), run.agentRun, checkAlignment, proposalOptions);
+      proposal = await askAutomation(run.handoff, framework, caseId, caseContext, recordedSteps, goal, run.agentRun, checkAlignment, proposalOptions);
       changes = await prepare(proposal);
     } catch (error) {
       if (!recordedSteps || error.status) throw error;
-      proposal = buildNewFlow(recordedSteps, framework, `La propuesta del agente no se pudo preparar (${error.message}); se generó el flujo nuevo directamente desde la grabación.`, { title: scenarioTitle });
+      proposal = buildNewFlow(recordedSteps, framework, `La propuesta del agente no se pudo preparar (${error.message}); se generó el flujo nuevo directamente desde la grabación.`, { ...flowOptions, title: scenarioTitle });
       if (!proposal) throw error;
       changes = await prepare(proposal);
     }
     if (recordedSteps && changes.some((change) => change.validacion && !change.validacion.ok)) {
-      const direct = buildNewFlow(recordedSteps, framework, 'La propuesta del agente tenía errores de sintaxis; se generó el flujo nuevo directamente desde la grabación.', { title: scenarioTitle });
+      const direct = buildNewFlow(recordedSteps, framework, 'La propuesta del agente tenía errores de sintaxis; se generó el flujo nuevo directamente desde la grabación.', { ...flowOptions, title: scenarioTitle });
       const prepared = direct ? await prepare(direct).catch(() => null) : null;
       if (prepared && prepared.every((change) => !change.validacion || change.validacion.ok)) {
         proposal = direct;
@@ -88,7 +107,7 @@ export function registerAutomationRoutes(app, ctx) {
     const files = changes.filter((change) => change.tipo === 'texto')
       .map((change) => ({ nombre: change.ruta.split('\\').pop(), contenido: change.contenido }));
     const review = await runCritic(run, req, {
-      kind: 'automation', changes, alignment, expectedResult: expectedResult.trim(),
+      kind: 'automation', changes, alignment, expectedResult: goal,
       caseSummary: run.handoff?.casos?.find((item) => item.id === caseId) ?? null,
       scope: { framework: frameworkScope(context), excel: excelScope(context) },
     });
@@ -98,6 +117,7 @@ export function registerAutomationRoutes(app, ctx) {
       files: validDraftFiles(files) ? files : [], designerRunId: req.body.designerRunId, caseId,
       alignment, planDatos: proposal.planDatos || null, siguientesPasos: proposal.siguientesPasos ?? null,
       testable: Boolean(testTargets),
+      caseBrief: brief, caseCoverage: brief && recordedSteps ? linkCoverage(brief, recordedSteps) : null,
     };
   }));
 

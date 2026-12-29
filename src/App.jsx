@@ -316,6 +316,18 @@ function AgentDetails({
   );
 }
 
+// Con la versión instalable el navegador se abre en /#acceso=<código>: se guarda en la sesión y se borra de la dirección.
+function initialToken() {
+  try {
+    const match = /(?:^|[#&])acceso=([^&]+)/.exec(window.location.hash);
+    if (match) {
+      sessionStorage.setItem('office-analyst-access', decodeURIComponent(match[1]));
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  } catch { /* sin almacenamiento, la persona escribe el código a mano */ }
+  return sessionStorage.getItem('office-analyst-access') || '';
+}
+
 export default function App() {
   const [selectedId, setSelectedId] = useState('manager');
   const [view, setView] = useState('hub');
@@ -341,7 +353,7 @@ export default function App() {
   const [operationsVersion, setOperationsVersion] = useState(0);
   const [projectId, setProjectId] = useState(() => sessionStorage.getItem('office-project-id') || null);
   const [libraryVersion, setLibraryVersion] = useState(0);
-  const [token, setToken] = useState(() => sessionStorage.getItem('office-analyst-access') || '');
+  const [token, setToken] = useState(initialToken);
   const [actingAs, setActingAsState] = useState(() => getActingAs());
   const { me, failure: sessionFailure } = useSession(token, actingAs);
   const sessionValue = useMemo(() => ({ me }), [me]);

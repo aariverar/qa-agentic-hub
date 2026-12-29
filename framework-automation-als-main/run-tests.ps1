@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('API', 'WEB', 'MOBILE')]
+    [ValidateSet('API', 'WEB', 'MOBILE', 'TER_EMU')]
     [string]$Framework,
 
     [string]$Tags
